@@ -41,7 +41,7 @@ export const variablesTextmateGrammar = {
       ],
     },
     root_variable: {
-      match: '\\b(var|user|file|url|link|metricsUser|metricsZipline|debug)\\b',
+      match: '\\b(var|user|file|fileRequest|url|link|metricsUser|metricsZipline|debug)\\b',
       name: 'support.variable.zipline',
     },
     property: {

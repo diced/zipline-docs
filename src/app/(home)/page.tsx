@@ -1,22 +1,25 @@
 import type { Metadata } from 'next';
-import { ArrowDown, Heart, Star, Terminal } from 'lucide-react';
+import { cn } from '@/lib/cn';
 import { getStars } from '@/lib/github';
-import { EmphasizeText, HomeScreenshots } from '@/components/home/home-screenshots';
-import { GithubStarsButton, HomeButtons, SponsorButton } from '@/components/home/home-buttons';
+import { GuideButton, HeroButtons, SupportButtons } from '@/components/home/home-buttons';
 import { HomeFeatures } from '@/components/home/home-features';
-import { HomeUploaders } from '@/components/home/home-uploaders';
 import { HomeMotion } from '@/components/home/home-motion';
+import { HomeScreenshots } from '@/components/home/home-screenshots';
+import { FeaturedUploader, HomeUploaders } from '@/components/home/home-uploaders';
 import { MacTerminal } from '@/components/home/mac';
+import styles from './hero.module.css';
+
+const description = 'Share screenshots, files, and short links from a server you control.';
+const sectionTitle = 'text-center text-4xl font-bold tracking-tight sm:text-5xl';
+const sectionSpacing = 'mt-[clamp(12rem,26svh,16rem)] sm:mt-[clamp(17rem,38svh,26rem)]';
 
 export const metadata: Metadata = {
-  title: 'Zipline',
-  description:
-    'The next generation ShareX / File upload server, packed with tons of features and a great dashboard. What more could you want?',
+  title: { absolute: 'Zipline' },
+  description,
   openGraph: {
     url: 'https://zipline.diced.sh',
     title: 'Zipline',
-    description:
-      'The next generation ShareX / File upload server, packed with tons of features and a great dashboard. What more could you want?',
+    description,
     images: [{ url: '/img/og-banner.png' }],
   },
   twitter: {
@@ -28,150 +31,79 @@ export default async function HomePage() {
   const stars = await getStars();
 
   return (
-    <HomeMotion className='mx-auto w-full max-w-(--fd-layout-width,1400px) px-6 py-16 md:px-8'>
-      <section className='my-16 text-center'>
-        <h1 data-reveal className='text-5xl font-black sm:text-7xl'>
-          <span>
-            The{' '}
-            <span className='bg-linear-to-r from-blue-400 via-blue-600 to-blue-300 bg-size-[200%_200%] bg-clip-text text-transparent'>
-              next generation
-            </span>{' '}
-          </span>
-          <span className='block'>file upload server</span>
+    <HomeMotion className='mx-auto w-full max-w-(--fd-layout-width,1400px) px-6 md:px-8'>
+      <section aria-labelledby='zipline' className={styles.hero}>
+        <h1 id='zipline' className={styles.title}>
+          Zipline
         </h1>
-
-        <p
-          data-reveal
-          data-reveal-delay='100'
-          className='mt-4 text-xl font-semibold text-fd-muted-foreground'
-        >
-          Packed with features and a great dashboard. What more could you want?
-        </p>
-
-        <HomeButtons stars={stars} showSearch />
+        <p className={styles.description}>{description}</p>
+        <HeroButtons />
+        <FeaturedUploader name='ShareX' className={styles.sharex} />
+        <FeaturedUploader name='Flameshot' className={styles.flameshot} />
+        <FeaturedUploader name='Apple Shortcuts' className={styles.shortcuts} />
       </section>
 
-      <div className='my-32 flex justify-center'>
-        <ArrowDown className='size-10 motion-safe:animate-bounce text-fd-muted-foreground' />
-      </div>
-
-      <HomeScreenshots />
-
-      <div className='my-80 flex justify-center'>
-        <ArrowDown className='size-10 motion-safe:animate-bounce text-fd-muted-foreground' />
-      </div>
-
-      <section id='features' className='scroll-mt-24'>
-        <h2 data-reveal className='text-center text-5xl font-black md:text-6xl'>
-          What does Zipline offer?
+      <section
+        id='features'
+        className={cn(
+          styles.features,
+          'mt-[clamp(7rem,14svh,10rem)] scroll-mt-36 sm:mt-[clamp(11rem,21svh,16rem)]',
+        )}
+      >
+        <h2 data-reveal className={sectionTitle}>
+          Features
         </h2>
-        <p
-          data-reveal
-          data-reveal-delay='80'
-          className='mb-16 mt-4 text-center text-lg text-fd-muted-foreground'
-        >
-          Zipline offers a wide range of features, all designed to make sharing files and links easier.
-        </p>
         <HomeFeatures />
       </section>
 
-      <div className='my-80 flex justify-center'>
-        <ArrowDown className='size-10 motion-safe:animate-bounce text-fd-muted-foreground' />
-      </div>
-
-      <section id='uploaders' className='scroll-mt-24'>
-        <h2 data-reveal className='text-center text-5xl font-black md:text-6xl'>
-          Supports your <EmphasizeText>favorite uploaders</EmphasizeText>
+      <section id='screenshots' className={cn(sectionSpacing, 'scroll-mt-36')}>
+        <h2 data-reveal className={sectionTitle}>
+          Inside Zipline
         </h2>
-        <p
-          data-reveal
-          data-reveal-delay='80'
-          className='mb-16 mt-4 text-center text-lg text-fd-muted-foreground'
-        >
-          Zipline integrates with the tools you already use across every major platform.
-        </p>
+        <HomeScreenshots />
+      </section>
+
+      <section id='uploaders' className={cn(sectionSpacing, 'scroll-mt-36')}>
+        <h2 data-reveal className={sectionTitle}>
+          Uploaders
+        </h2>
         <HomeUploaders />
       </section>
 
-      <div className='my-80 flex justify-center'>
-        <ArrowDown className='size-10 motion-safe:animate-bounce text-fd-muted-foreground' />
-      </div>
-
-      <section className='my-64'>
-        <h2 data-reveal className='text-center text-5xl font-black md:text-6xl'>
-          Ready to get started?
-        </h2>
-
-        <div className='my-32 grid grid-cols-1 gap-12 md:grid-cols-2 md:gap-12'>
-          <MacTerminal
-            text='docker compose up -d'
-            lines={[
-              {
-                text: <>Creating network &quot;zipline_default&quot; with the default driver</>,
-                showAfter: 1000,
-              },
-              {
-                text: (
-                  <>
-                    Creating zipline_postgres_1 ... <span className='text-green-500'>done</span>
-                  </>
-                ),
-                showAfter: 2000,
-              },
-              {
-                text: (
-                  <>
-                    Creating zipline_zipline_1 ... <span className='text-green-500'>done</span>
-                  </>
-                ),
-                showAfter: 2000,
-              },
-            ]}
-          />
-
-          <div data-reveal data-reveal-delay='120' className='flex flex-col justify-center'>
-            <Terminal className='my-2 h-10 w-10 rounded-lg bg-fd-muted p-2 text-fd-muted-foreground' />
-            <h3 className='my-2 text-3xl font-bold'>
-              Setup in <EmphasizeText>seconds</EmphasizeText>
-            </h3>
-            <p className='my-4 text-xl text-fd-muted-foreground'>
-              Zipline is designed to be easy to setup via Docker, and is ready to go in seconds.
-            </p>
-            <HomeButtons stars={stars} />
-          </div>
+      <section
+        className={cn(
+          sectionSpacing,
+          'mx-auto grid max-w-[64rem] items-center gap-10 md:grid-cols-2 lg:gap-16',
+        )}
+      >
+        <div data-reveal className='text-center md:text-left'>
+          <h2 className='text-4xl font-bold tracking-tight lg:text-5xl'>Run Zipline</h2>
+          <p className='mx-auto mt-4 mb-6 max-w-sm text-balance text-gray-500 sm:text-lg md:mx-0 dark:text-gray-300'>
+            Set up Zipline and PostgreSQL on your server with Docker Compose.
+          </p>
+          <GuideButton href='/docs/get-started/docker'>Docker setup guide</GuideButton>
+        </div>
+        <div className='min-w-0 text-xs sm:text-sm lg:text-base'>
+          <MacTerminal />
         </div>
       </section>
 
-      <div className='my-80 flex justify-center'>
-        <ArrowDown className='size-10 motion-safe:animate-bounce text-fd-muted-foreground' />
-      </div>
-
-      <section className='my-64'>
-        <h2 data-reveal className='text-center text-5xl font-medium md:text-6xl'>
-          Support development!
-        </h2>
-
-        <div className='mx-auto flex max-w-3xl flex-col items-center gap-16 py-16'>
-          <div data-reveal className='flex flex-col items-center text-center'>
-            <Heart className='h-10 w-10 text-red-500' />
-            <h3 className='my-2 text-3xl font-bold'>GitHub Sponsor</h3>
-            <p className='my-4 text-xl text-fd-muted-foreground'>
-              Zipline is developed in my free time, and I would love to continue working on it. If you want to
-              support me, consider sponsoring me on GitHub!
-            </p>
-            <SponsorButton />
-          </div>
-
-          <div data-reveal className='flex flex-col items-center text-center'>
-            <Star className='h-10 w-10 text-yellow-500' />
-            <h3 className='my-2 text-3xl font-bold'>Star Zipline</h3>
-            <p className='my-4 text-xl text-fd-muted-foreground'>
-              If sponsoring isn&apos;t an option, consider starring Zipline on GitHub! It greatly helps
-              increase the project&apos;s visibility :)
-            </p>
-            <GithubStarsButton stars={stars} />
-          </div>
+      <section
+        data-reveal
+        className={cn(
+          sectionSpacing,
+          'faded-divider mx-auto flex max-w-[64rem] flex-col items-center justify-between gap-6 border-t py-24 text-center',
+          'md:flex-row md:gap-12 md:py-34 md:text-left',
+        )}
+      >
+        <div>
+          <h2 className='text-2xl font-semibold tracking-tight sm:text-3xl'>Support Zipline</h2>
+          <p className='mt-2 max-w-lg text-pretty text-gray-500 dark:text-gray-300'>
+            I build Zipline in my free time. Stars help others find the project, and sponsorships help me keep
+            working on it.
+          </p>
         </div>
+        <SupportButtons stars={stars} />
       </section>
     </HomeMotion>
   );

@@ -1,195 +1,125 @@
 import Link from 'fumadocs-core/link';
-import {
-  AppWindow,
-  Bell,
-  Braces,
-  FileArchive,
-  Folder,
-  Key,
-  LayoutGrid,
-  Link as LinkIcon,
-  Paintbrush,
-  Rocket,
-  Settings,
-  Share2,
-  ShieldCheck,
-  Smartphone,
-  Tags,
-  Upload,
-  UserPlus,
-  Users,
-  UserX,
-  Video,
-  Webhook,
-  type LucideIcon,
-} from 'lucide-react';
+import { IconChevronRight } from '@tabler/icons-react';
 import { cn } from '@/lib/cn';
+import {
+  ChunkedUpload,
+  DiscordMessage,
+  FileProtection,
+  FileStack,
+  Passkey,
+  ShortLink,
+  ThemeSwatches,
+  Translations,
+  UploadRequest,
+  UsageChart,
+} from './feature-previews';
+import { MoreFeatures } from './more-features';
+import styles from './home-features.module.css';
 
 type HomeFeature = {
   title: string;
   description: string;
-  href?: string;
-  icon: LucideIcon;
+  href: string;
+  className?: string;
+  preview: React.ComponentType;
 };
 
 const homeFeatures: HomeFeature[] = [
   {
-    title: 'Setup Quickly',
-    description: 'Setup your own Zipline instance in minutes.',
-    href: '/docs/get-started',
-    icon: Rocket,
+    title: 'File storage',
+    description: 'Zipline stores uploads on disk or in an S3-compatible bucket.',
+    href: '/docs/config/datasource',
+    className: 'lg:col-span-7',
+    preview: FileStack,
   },
   {
-    title: 'Configure',
-    description: 'Configure Zipline easily within the dashboard.',
-    href: '/docs/config',
-    icon: Settings,
+    title: 'Usage metrics',
+    description: 'The dashboard tracks storage usage and views for files and short links.',
+    href: '/docs/guides/variables#user-metrics',
+    className: 'lg:col-span-5',
+    preview: UsageChart,
   },
   {
-    title: 'Upload any file',
-    description:
-      'Upload images, videos, and more to Zipline, with extra support for syntax highlighting in text files.',
-    href: '/docs/guides/upload-options',
-    icon: Upload,
+    title: 'Short links',
+    description: 'You can choose the path for a short URL or let Zipline generate one.',
+    href: '/docs/api/api/user/urls/post',
+    preview: ShortLink,
   },
   {
-    title: 'Folders',
-    description: 'Organize your files with folders.',
-    icon: Folder,
+    title: 'Custom themes',
+    description: 'Each theme is a JSON file that defines the colors and fonts.',
+    href: '/docs/guides/themes',
+    preview: ThemeSwatches,
   },
   {
-    title: 'Tags',
-    description: 'Tag your files for easy organization and searching.',
-    icon: Tags,
+    title: 'Translations',
+    description: 'Zipline now offers 13 language options, including French and Japanese.',
+    href: '/docs/translations',
+    preview: Translations,
   },
   {
-    title: 'URL shortening',
-    description: 'Shorten URLs with Zipline with custom links and more.',
-    icon: LinkIcon,
+    title: 'Zipline API',
+    description: 'A POST request to /api/upload returns a URL for each file.',
+    href: '/docs/api',
+    className: 'lg:col-span-5',
+    preview: UploadRequest,
   },
   {
-    title: 'Embeds',
-    description:
-      'Zipline generates embeds for files uploaded, making it possible to customize how they look in apps like Discord.',
-    icon: AppWindow,
-    href: '/docs/guides/view-routes#embeds',
-  },
-  {
-    title: 'Discord Webhooks',
-    description: 'Receive notifications in Discord when files are uploaded and URLs are shortened.',
-    icon: Bell,
+    title: 'Discord notifications',
+    description: 'Zipline can post to a Discord channel when someone uploads a file or shortens a URL.',
     href: '/docs/guides/discord-webhooks',
+    className: 'lg:col-span-7',
+    preview: DiscordMessage,
   },
   {
-    title: 'HTTP Webhooks',
-    description: 'Need more than Discord? You can access all event data with HTTP webhooks.',
-    icon: Webhook,
-    href: '/docs/guides/http-webhooks',
+    title: 'File protection',
+    description: 'Files can require a password or expire after a set time or number of views.',
+    href: '/docs/guides/upload-options#headers',
+    preview: FileProtection,
   },
   {
-    title: 'OAuth2',
-    description: 'Zipline supports Discord, GitHub, Google, and OIDC (any provider) for authentication.',
-    icon: Users,
-    href: '/docs/guides/oauth',
-  },
-  {
-    title: '2FA',
-    description: "Secure your users account's with Two-Factor Authentication.",
-    icon: ShieldCheck,
-    href: '/docs/guides/2fa',
+    title: 'Chunked uploads',
+    description: 'Zipline accepts large files in chunks and combines them on the server.',
+    href: '/docs/api/chunked-uploads',
+    preview: ChunkedUpload,
   },
   {
     title: 'Passkeys',
-    description: 'Passwordless authentication for your users.',
-    icon: Smartphone,
+    description: 'A passkey lets you sign in with a fingerprint, face scan, or device PIN.',
     href: '/docs/guides/passkeys',
-  },
-  {
-    title: 'Password Protection',
-    description: 'Protect your files and URLs with passwords.',
-    icon: Key,
-  },
-  {
-    title: 'Image Compression',
-    description: 'Compress your images on the fly to save space.',
-    icon: FileArchive,
-    href: '/docs/guides/upload-options#image-compression',
-  },
-  {
-    title: 'Video Thumbnails',
-    description: 'Zipline will automatically generate thumbnails for your videos',
-    icon: Video,
-    href: '/docs/guides/thumbnails',
-  },
-  {
-    title: 'API',
-    description: 'Zipline offers a fully featured API for programmatic access to your instance.',
-    icon: Braces,
-    href: '/docs/api',
-  },
-  {
-    title: 'PWA',
-    description: 'When enabled, Zipline can be installed as a PWA on supported devices.',
-    icon: LayoutGrid,
-  },
-  {
-    title: 'Partial Uploads',
-    description: 'Zipline supports "chunking" your files when uploading large files.',
-    icon: Share2,
-  },
-  {
-    title: 'Invites',
-    description: 'Create invite links to share your instance with others.',
-    icon: UserPlus,
-  },
-  {
-    title: 'Quotas',
-    description: 'Set quotas on users to limit the amount of files they can upload.',
-    icon: UserX,
-  },
-  {
-    title: 'Custom Themes',
-    description: 'Customize Zipline with your own themes.',
-    icon: Paintbrush,
-    href: '/docs/guides/themes',
+    preview: Passkey,
   },
 ];
 
-function FeatureCard({ title, description, href, icon: Icon, index }: HomeFeature & { index: number }) {
-  const titleClassName = cn(
-    'mt-4 flex items-center text-2xl font-bold transition-all md:text-3xl',
-    href && 'hover:underline decoration-blue-500',
-  );
-
+function FeatureCard({ title, description, href, preview: Preview, className }: HomeFeature) {
   return (
-    <div
-      data-reveal
-      data-reveal-delay={(index % 3) * 80}
-      className='group relative w-full grow rounded-md p-0 transition-all hover:-translate-y-1 hover:p-0.5 hover:shadow-2xl'
-    >
-      <div className='absolute inset-0 rounded-md bg-linear-to-r from-blue-100 to-blue-500 bg-size-[200%_200%] p-[10px] opacity-0 transition-opacity group-hover:animate-[gradient-spin_3s_linear_infinite] group-hover:opacity-100' />
-
-      <div className='relative h-full rounded-md border border-fd-border bg-fd-card p-4 shadow-md'>
-        <Icon className='h-8 w-8 rounded-md bg-fd-muted p-1 text-fd-muted-foreground' />
-        {href ? (
-          <Link href={href} className={titleClassName}>
-            {title}
-          </Link>
-        ) : (
-          <span className={titleClassName}>{title}</span>
-        )}
-        <p className='mt-2 grow text-lg text-fd-muted-foreground md:text-xl'>{description}</p>
+    <Link href={href} data-reveal className={cn(styles.panel, 'lg:col-span-4', className)}>
+      <div aria-hidden className={styles.preview}>
+        <Preview />
       </div>
-    </div>
+      <div className='px-2 sm:px-7'>
+        <h3 className='flex items-center justify-center gap-1 text-xl font-semibold tracking-tight sm:text-2xl'>
+          {title}
+          <IconChevronRight aria-hidden className='size-4 shrink-0 text-fd-muted-foreground sm:size-5' />
+        </h3>
+        <p className='mx-auto mt-2 max-w-[40ch] text-[0.9375rem] leading-6 text-balance text-gray-500 sm:text-base dark:text-gray-300'>
+          {description}
+        </p>
+      </div>
+    </Link>
   );
 }
 
 export function HomeFeatures() {
   return (
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-      {homeFeatures.map((feature, index) => (
-        <FeatureCard key={feature.title} {...feature} index={index} />
-      ))}
+    <div className='mx-auto mt-4 max-w-[70rem] sm:mt-6'>
+      <div className='grid overflow-clip md:grid-cols-2 lg:grid-cols-12'>
+        {homeFeatures.map((feature) => (
+          <FeatureCard key={feature.title} {...feature} />
+        ))}
+      </div>
+
+      <MoreFeatures />
     </div>
   );
 }

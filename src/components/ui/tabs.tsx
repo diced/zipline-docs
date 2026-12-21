@@ -1,15 +1,6 @@
 'use client';
 
-import {
-  type ComponentProps,
-  createContext,
-  use,
-  useEffectEvent,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentProps, useLayoutEffect, useRef, useState } from 'react';
 import * as Primitive from '@radix-ui/react-tabs';
 import { mergeRefs } from '../../lib/merge-refs';
 
@@ -33,16 +24,6 @@ export interface TabsProps extends ComponentProps<typeof Primitive.Tabs> {
   updateAnchor?: boolean;
 }
 
-const TabsContext = createContext<{
-  valueToIdMap: Map<string, string>;
-} | null>(null);
-
-function useTabContext() {
-  const ctx = use(TabsContext);
-  if (!ctx) throw new Error('You must wrap your component in <Tabs>');
-  return ctx;
-}
-
 export const TabsList = Primitive.TabsList;
 
 export const TabsTrigger = Primitive.TabsTrigger;
@@ -58,14 +39,12 @@ export function Tabs({
   ...props
 }: TabsProps) {
   const tabsRef = useRef<HTMLDivElement>(null);
-  const valueToIdMap = useMemo(() => new Map<string, string>(), []);
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
-  const setControlledValue = useEffectEvent((value: string) => _onValueChange?.(value));
   const value = _value ?? uncontrolledValue;
-  const setValue = _value === undefined ? setUncontrolledValue : setControlledValue;
+  const setValue = _value === undefined ? setUncontrolledValue : _onValueChange;
 
   useLayoutEffect(() => {
-    if (!groupId) return;
+    if (!groupId || !setValue) return;
     let previous = sessionStorage.getItem(groupId);
     if (persist) previous ??= localStorage.getItem(groupId);
     if (previous) setValue(previous);
@@ -75,21 +54,19 @@ export function Tabs({
     listeners.set(groupId, groupListeners);
     return () => {
       groupListeners.delete(setValue);
+      if (!groupListeners.size) listeners.delete(groupId);
     };
   }, [groupId, persist, setValue]);
 
   useLayoutEffect(() => {
     const hash = window.location.hash.slice(1);
-    if (!hash) return;
-
-    for (const [value, id] of valueToIdMap.entries()) {
-      if (id === hash) {
-        setValue(value);
-        tabsRef.current?.scrollIntoView();
-        break;
-      }
+    if (!hash || !setValue) return;
+    const panel = document.getElementById(hash);
+    if (panel?.dataset.tabValue && tabsRef.current?.contains(panel)) {
+      setValue(panel.dataset.tabValue);
+      tabsRef.current.scrollIntoView();
     }
-  }, [setValue, valueToIdMap]);
+  }, [setValue]);
 
   return (
     <Primitive.Tabs
@@ -97,7 +74,7 @@ export function Tabs({
       value={value}
       onValueChange={(v: string) => {
         if (updateAnchor) {
-          const id = valueToIdMap.get(v);
+          const id = tabsRef.current?.querySelector(`[data-tab-value="${CSS.escape(v)}"]`)?.id;
 
           if (id) {
             window.history.replaceState(null, '', `#${id}`);
@@ -113,26 +90,14 @@ export function Tabs({
           sessionStorage.setItem(groupId, v);
           if (persist) localStorage.setItem(groupId, v);
         } else {
-          setValue(v);
+          setValue?.(v);
         }
       }}
       {...props}
-    >
-      <TabsContext value={useMemo(() => ({ valueToIdMap }), [valueToIdMap])}>{props.children}</TabsContext>
-    </Primitive.Tabs>
+    />
   );
 }
 
 export function TabsContent({ value, ...props }: ComponentProps<typeof Primitive.TabsContent>) {
-  const { valueToIdMap } = useTabContext();
-
-  if (props.id) {
-    valueToIdMap.set(value, props.id);
-  }
-
-  return (
-    <Primitive.TabsContent value={value} {...props}>
-      {props.children}
-    </Primitive.TabsContent>
-  );
+  return <Primitive.TabsContent value={value} data-tab-value={props.id ? value : undefined} {...props} />;
 }

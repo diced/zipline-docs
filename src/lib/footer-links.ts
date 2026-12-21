@@ -1,7 +1,7 @@
 export type FooterLink = {
   title: string;
   href: string;
-  external?: boolean;
+  redirect?: boolean;
   event?: string;
 };
 
@@ -15,12 +15,12 @@ export const footerColumns: FooterColumn[] = [
     title: 'Zipline',
     items: [
       { title: 'Features', href: '/#features' },
+      { title: 'Screenshots', href: '/#screenshots' },
       { title: 'Documentation', href: '/docs/get-started' },
-      { title: 'Community', href: '/community' },
+      { title: 'Community', href: '/discord', redirect: true },
       {
         title: 'Sponsor',
         href: 'https://github.com/sponsors/diced',
-        external: true,
         event: 'footer_link_sponsor',
       },
     ],
@@ -44,23 +44,22 @@ export const footerColumns: FooterColumn[] = [
   {
     title: 'Resources',
     items: [
-      { title: 'GitHub', href: '/github', event: 'footer_link_github' },
+      { title: 'GitHub', href: '/github', redirect: true, event: 'footer_link_github' },
       {
         title: 'GitHub Docs',
         href: '/github-docs',
+        redirect: true,
         event: 'footer_link_github_docs',
       },
-      { title: 'Discord', href: '/discord', event: 'footer_link_discord' },
+      { title: 'Discord', href: '/discord', redirect: true, event: 'footer_link_discord' },
       {
         title: 'v3 Docs',
         href: 'https://v3.zipline.diced.sh',
-        external: true,
         event: 'footer_link_v3_docs',
       },
       {
         title: 'Version Search',
         href: 'https://search.zipline.diced.sh/',
-        external: true,
         event: 'footer_link_version_search',
       },
     ],

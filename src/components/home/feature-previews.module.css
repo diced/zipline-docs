@@ -1,0 +1,221 @@
+.photos,
+.links,
+.protection,
+.swatches,
+.passkey {
+  display: grid;
+  place-items: center;
+}
+
+/* Crop the three recent files from the dashboard screenshot. */
+.thumbnail {
+  position: relative;
+  flex-shrink: 0;
+  width: clamp(3.25rem, 18cqw, 5rem);
+  aspect-ratio: 1.5;
+  overflow: hidden;
+  border-radius: 0.5rem;
+}
+
+.photos .thumbnail {
+  grid-area: 1 / 1;
+  width: min(38cqw, 9.75rem);
+  border-radius: 0.75rem;
+  border: 2px solid #ffffffc9;
+  box-shadow: 0 10px 24px -8px #06163460;
+}
+
+.thumbnail img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 425%;
+  max-width: none;
+  translate: var(--photo-x) -43.6%;
+}
+
+.forest {
+  --photo-x: -58%;
+}
+
+.mountains {
+  --photo-x: -30.85%;
+}
+
+.ocean {
+  --photo-x: -85%;
+}
+
+.photos .forest {
+  translate: -63% 8%;
+  rotate: -11deg;
+}
+
+.photos .mountains {
+  z-index: 1;
+  translate: 0 -6%;
+}
+
+.photos .ocean {
+  translate: 63% 8%;
+  rotate: 11deg;
+}
+
+.chart {
+  position: relative;
+  width: min(94%, 25rem);
+  height: 95%;
+  color: var(--color-blue-400);
+  mask-image: linear-gradient(90deg, transparent, black 8% 93%, transparent);
+}
+
+.chart > svg {
+  width: 100%;
+  height: 100%;
+  background: repeating-linear-gradient(transparent 0 24%, #8492bc20 24% calc(24% + 1px));
+}
+
+.chart::after {
+  content: '';
+  position: absolute;
+  top: 25%;
+  left: 90%;
+  translate: -50% -50%;
+  width: 0.75rem;
+  height: 0.75rem;
+  border: 2px solid white;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 5px #558adb30;
+}
+
+.views {
+  position: absolute;
+  top: 12%;
+  left: 10%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  background: color-mix(in srgb, var(--color-fd-primary) 14%, var(--color-fd-background));
+  font-size: 0.875rem;
+  font-weight: 550;
+  color: var(--color-blue-600);
+}
+
+:global(.dark) .views {
+  color: var(--color-blue-300);
+}
+
+.window,
+.links span,
+.protection span {
+  overflow: hidden;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-fd-background) 35%, white);
+  box-shadow: 0 12px 28px -12px #0616344d;
+}
+
+:global(.dark) :is(.window, .links span, .protection span) {
+  background: #1d2028;
+}
+
+.links span,
+.protection span {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+.links span {
+  font-size: clamp(0.625rem, 3.6cqw, 0.8125rem);
+  white-space: nowrap;
+}
+
+.links span:first-child {
+  color: var(--color-fd-foreground);
+  translate: -4% -66%;
+  rotate: -6deg;
+}
+
+.links span:last-child {
+  gap: 0.375rem;
+  padding-inline: 0.625rem;
+  background: var(--color-blue-500);
+  color: white;
+  border-color: #ffffff38;
+  translate: 4% 55%;
+  rotate: 4deg;
+}
+
+:global(.dark) .links span:last-child {
+  background: #83aff7;
+  color: var(--color-blue-950);
+}
+
+.swatches {
+  translate: 0 5px;
+}
+
+.swatches span {
+  grid-area: 1 / 1;
+  width: min(13cqw, 2.5rem);
+  height: min(34cqw, 6.25rem);
+  border: 1.5px solid #ffffffb3;
+  border-radius: 0.5rem;
+  background-image: linear-gradient(to bottom, #fff8 25%, #fff4 25% 50%, transparent 50% 75%, #0003 75%);
+  box-shadow: 0 4px 12px #0b132b40;
+  transform-origin: 50% 84%;
+}
+
+.swatches::after {
+  content: '';
+  position: absolute;
+  bottom: 16%;
+  translate: 0 50%;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 100%;
+  background: white;
+  box-shadow: 0 1px 4px #0006;
+}
+
+.protection {
+  width: 100%;
+  height: 100%;
+}
+
+.protection::before {
+  content: '';
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  background: repeating-radial-gradient(circle, transparent 0 22px, #558adb66 22px 23px);
+  mask-image: radial-gradient(ellipse 52% 57% at center, black 15%, transparent 85%);
+}
+
+.protection span {
+  z-index: 1;
+  color: var(--color-fd-foreground);
+  letter-spacing: 0.18em;
+}
+
+.passkey {
+  position: relative;
+  width: 5.25rem;
+  aspect-ratio: 1;
+  border-radius: 25%;
+  background: linear-gradient(150deg, #9c94ff, #6655de 65%, #4836bd);
+  color: white;
+  box-shadow:
+    inset 0 2px 1px #ffffff75,
+    inset 0 -3px 3px #03185333,
+    0 12px 24px -10px #06163460;
+}

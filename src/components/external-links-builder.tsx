@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
 
 export default function ExternalLinksBuilder() {
-  const [links, setLinks] = useState([]);
+  const [links, setLinks] = useState<{ name: string; url: string }[]>([]);
   const [labelValue, setLabelValue] = useState('');
   const [linkValue, setLinkValue] = useState('');
 
@@ -18,7 +18,6 @@ export default function ExternalLinksBuilder() {
 
     if (!URL.canParse(newLink.url)) return alert(`"${newLink.url}" is not a valid link`);
 
-    // @ts-ignore
     setLinks([...links, newLink]);
     setLabelValue('');
     setLinkValue('');
@@ -69,11 +68,11 @@ export default function ExternalLinksBuilder() {
             </tr>
           </thead>
           <tbody>
-            {links.map((link: any, index) => (
+            {links.map((link, index) => (
               <tr key={index}>
                 <td>{link.name}</td>
                 <td>
-                  <a target='_blank' rel='noreferrer' href={link.link}>
+                  <a target='_blank' rel='noreferrer' href={link.url}>
                     {link.url}
                   </a>
                 </td>

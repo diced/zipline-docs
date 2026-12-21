@@ -1,4 +1,4 @@
-import { APIPage } from '@/components/api-page';
+import { OpenAPIPage } from '@/components/api-page';
 import { getMDXComponents } from '@/components/mdx';
 import {
   EditOnGithub,
@@ -61,8 +61,8 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <MDX
           components={getMDXComponents({
             a: createRelativeLink(source, page),
-            APIPage: async (componentProps) => (
-              <APIPage {...await openapi.preloadOpenAPIPage(page)} {...componentProps} />
+            OpenAPIPage: async (componentProps) => (
+              <OpenAPIPage {...await openapi.preloadOpenAPIPage(page)} {...componentProps} />
             ),
           })}
         />

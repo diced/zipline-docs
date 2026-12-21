@@ -40,6 +40,19 @@ At the bottom of the page there is a [playground](#playground) to test the varia
 | `{file.views}{:zipline}`         | [`number`](#number-modifiers) | The file's views            |
 | `{file.maxViews}?{:zipline}`     | [`number`](#number-modifiers) | The file's max views        |
 | `{file.folderId}?{:zipline}`     | [`string`](#string-modifiers) | The file's folder ID        |
+| `{file.uploaderName}?{:zipline}` | [`string`](#string-modifiers) | Name entered by the guest   |
+| `{file.uploaderNote}?{:zipline}` | [`string`](#string-modifiers) | Note entered by the guest   |
+
+### File Request
+
+Use these variables in [Discord notifications](/docs/guides/discord-webhooks#file-requests) for files uploaded through a [file request](/docs/guides/file-requests) and in **Components V2** previews of the request link.
+
+| Access                            | Type                          | Description                                        |
+| --------------------------------- | ----------------------------- | -------------------------------------------------- |
+| `{fileRequest.id}{:zipline}`      | [`string`](#string-modifiers) | The request's ID                                   |
+| `{fileRequest.name}{:zipline}`    | [`string`](#string-modifiers) | The request's name, e.g. `Wedding photos`          |
+| `{fileRequest.route}{:zipline}`   | [`string`](#string-modifiers) | The request route, e.g. `/request`                 |
+| `{fileRequest.vanity}?{:zipline}` | [`string`](#string-modifiers) | The custom name in the link, e.g. `wedding-photos` |
 
 ### URL
 
@@ -58,12 +71,12 @@ At the bottom of the page there is a [playground](#playground) to test the varia
 
 ### Link
 
-<Callout type='info'>These variables are only available on the `onUpload` and `onShorten` events.</Callout>
+In a file request notification, these links point to the uploaded file. In a Discord preview of the request itself, both point to the request page.
 
-| Access                       | Type                          | Description                                                            |
-| ---------------------------- | ----------------------------- | ---------------------------------------------------------------------- |
-| `{link.returned}?{:zipline}` | [`string`](#string-modifiers) | The returned link when a file is uploaded or a URL is shortened        |
-| `{link.raw}?{:zipline}`      | [`string`](#string-modifiers) | Only available on the `onUpload` event, this will be the raw file link |
+| Access                       | Type                          | Description                     |
+| ---------------------------- | ----------------------------- | ------------------------------- |
+| `{link.returned}?{:zipline}` | [`string`](#string-modifiers) | The file link or shortened URL  |
+| `{link.raw}?{:zipline}`      | [`string`](#string-modifiers) | The raw file link for an upload |
 
 ### User Metrics
 

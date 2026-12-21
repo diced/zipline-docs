@@ -1,0 +1,47 @@
+---
+title: File Requests
+description: Collect files from people who don't have a Zipline account.
+---
+
+Share a file request link to collect files without sharing a folder. By default, uploads are open to anyone with the link. Set a password to restrict access.
+
+## Enable file requests
+
+File requests are enabled by default. To turn them back on, go to [Server Settings → Features](/docs/config/settings#features), enable **File Requests**, and click **Save**.
+
+If the switch is read-only, set `FEATURES_FILE_REQUESTS=true` in your `.env` or Docker Compose configuration. Run `docker compose up -d` to apply the change, or restart Zipline if you're running it directly.
+
+## Create a request
+
+A destination folder is optional. For this example, create a private folder called **Wedding** to collect photos from your guests.
+
+1. Open **File requests** in the dashboard and click **Create request**.
+2. Name the request **Wedding photos** and select **Wedding** as the **Destination folder**.
+3. Set **Vanity** to `wedding-photos` to get a link ending in `/request/wedding-photos`.
+4. Add `image/*` to **Allowed file types** and set **Storage limit** to `2 GB`.
+5. Use **Instructions** to tell guests which photos to send. Turn on **Allow uploader name & note** to add both optional fields to the upload page.
+6. Click **Create request**, then **Copy link** next to the request and share it with your guests.
+
+![Wedding photos request with a private destination folder, a 2 GB storage limit and images as the only allowed file type](/img/docs/file-requests-1.png)
+
+## What guests see
+
+The upload page shows your instructions, accepted file types, and storage used. Drag photos onto the page to review them before uploading.
+
+![Guest upload page for Wedding photos with Sam's note and a 100 MB limit per file](/img/docs/file-requests-2.png)
+
+By default, the upload page hides other submissions. Turn on **Show received files** to list photos uploaded through this request, even after it closes. Photos saved to a public folder are still visible through the folder link.
+
+## Manage uploads
+
+The 2 GB limit applies to the whole request. The server's [per-file limit](/docs/config/settings#files) still applies, and uploads count toward your account's quota.
+
+**Storage limit** rejects uploads that would exceed the limit and leaves the request open. Use **Close after storage** to close the request when it reaches that size. To set a file count or deadline instead, use **Close after file count** or **Date and time**.
+
+From the request's menu, choose **View files** or **Download ZIP**. **Close request** stops new uploads until you reopen it. Deleting the request removes the link and keeps the files.
+
+## Existing folder upload links
+
+File requests replace **Allow anonymous uploads**. To keep collecting files, choose **Create file request** from the folder's menu and share the new link.
+
+An old `/folder/{id}/upload` link redirects to the newest open request for that folder. If the folder is private or has no open requests, the link returns a 404.

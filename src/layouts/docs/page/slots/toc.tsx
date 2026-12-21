@@ -4,8 +4,10 @@ import * as TocClerk from '@/components/toc/clerk';
 import * as TocDefault from '@/components/toc/default';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { cn } from '@/lib/cn';
+import * as TocBlock from 'fumadocs-ui/components/toc/block';
 import { useTreePath } from 'fumadocs-ui/contexts/tree';
 import { useDocsLayout } from 'fumadocs-ui/layouts/docs';
+import type { TOCProps, TOCPopoverProps } from 'fumadocs-ui/layouts/docs/page/slots/toc';
 import { ChevronDown, Text } from 'lucide-react';
 import {
   createContext,
@@ -16,7 +18,6 @@ import {
   useRef,
   useState,
   type ComponentProps,
-  type ReactNode,
 } from 'react';
 
 export type TOCProviderProps = Base.TOCProviderProps;
@@ -25,25 +26,11 @@ export function TOCProvider(props: TOCProviderProps) {
   return <Base.TOCProvider {...props} />;
 }
 
-export type TOCProps = {
-  container?: ComponentProps<'div'>;
-  header?: ReactNode;
-
-  footer?: ReactNode;
-} & (
-  | {
-      style?: 'normal';
-      list?: TocDefault.TOCItemsProps;
-    }
-  | {
-      style: 'clerk';
-      list?: TocClerk.TOCItemsProps;
-    }
-);
+const variants = { normal: TocDefault, clerk: TocClerk, block: TocBlock };
 
 export function TOC({ container, header, footer, style = 'clerk', list }: TOCProps) {
   const items = Base.useTOCItems();
-  const { TOCItems, TOCEmpty, TOCItem } = style === 'clerk' ? TocClerk : TocDefault;
+  const { TOCItems, TOCEmpty, TOCItem } = variants[style];
 
   return (
     <div
@@ -78,25 +65,6 @@ const TocPopoverContext = createContext<{
   setOpen: (open: boolean) => void;
 } | null>(null);
 
-export type TOCPopoverProps = {
-  container?: ComponentProps<'div'>;
-  trigger?: ComponentProps<'button'>;
-  content?: ComponentProps<'div'>;
-
-  header?: ReactNode;
-
-  footer?: ReactNode;
-} & (
-  | {
-      style?: 'normal';
-      list?: TocDefault.TOCItemsProps;
-    }
-  | {
-      style: 'clerk';
-      list?: TocClerk.TOCItemsProps;
-    }
-);
-
 export function TOCPopover({
   container,
   trigger,
@@ -110,7 +78,7 @@ export function TOCPopover({
   const ref = useRef<HTMLElement>(null);
   const [open, setOpen] = useState(false);
   const { isNavTransparent } = useDocsLayout();
-  const { TOCItems, TOCItem, TOCEmpty } = style === 'clerk' ? TocClerk : TocDefault;
+  const { TOCItems, TOCItem, TOCEmpty } = variants[style];
 
   const onClickOutside = useEffectEvent((e: Event) => {
     if (!open || !(e.target instanceof HTMLElement)) return;

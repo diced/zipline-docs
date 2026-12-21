@@ -44,7 +44,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
         data-cf-beacon='{"token": "da4958d241a54c3d9e71712c2c41a5ea"}'
       />
 
-      <body className='flex min-h-screen flex-col font-sans antialiased [--fd-site-nav-height:3.5rem]'>
+      <body className='flex min-h-screen flex-col font-sans antialiased [--fd-site-nav-height:4rem]'>
         <Banner
           id={ANNOUNCEMENT_IDS['stars']}
           rainbowColors={[
@@ -58,14 +58,16 @@ export default function Layout({ children }: LayoutProps<'/'>) {
           variant='rainbow'
           height='3rem'
         >
-          ⭐ If you find Zipline useful, please consider giving it a star on&nbsp;
-          <a
-            className='underline decoration-blue-500 hover:decoration-2'
-            href='https://github.com/diced/zipline'
-          >
-            Github
-          </a>
-          ! ⭐
+          <span className='text-balance max-sm:mx-5 max-sm:text-xs'>
+            ⭐ If you find Zipline useful, please consider giving it a star on{' '}
+            <a
+              className='underline decoration-blue-500 hover:decoration-2'
+              href='https://github.com/diced/zipline'
+            >
+              GitHub
+            </a>
+            ! ⭐
+          </span>
         </Banner>
         <RootProvider
           search={{

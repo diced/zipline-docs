@@ -1,6 +1,6 @@
 ---
 title: Discord Webhooks
-description: Discord webhooks integration with Zipline for notifications on file uploads and URL shortening.
+description: Send Discord notifications for uploads, file requests and shortened URLs.
 ---
 
 ## Creating a Webhook in Discord
@@ -39,13 +39,7 @@ description: Discord webhooks integration with Zipline for notifications on file
 
 ## Customizing the Webhook
 
-Upon scrolling down a bit more, you will see two sections: **On Upload** and **On Shorten**. These sections allow you to customize the messages that are sent to the Discord channel when a file is uploaded or a URL is shortened.
-
-<Callout type='info'>
-  Each section has its own webhook URL, username, and avatar URL fields. This allows you to have different
-  webhooks for the different actions, but if the webhook URL is left blank the default webhook URL will be
-  used. These only serve as "overrides" for the defaults in the above section.
-</Callout>
+Use **On Upload**, **On Shorten** and **On File Request** to customize each message. To override the defaults for an event, set its webhook URL, username or avatar URL.
 
 ![Customizing the Webhook](/img/docs/discord-webhooks-6.png)
 
@@ -53,9 +47,17 @@ Here is what it looks like on Discord:
 
 ![Discord Message](/img/docs/discord-webhooks-7.png)
 
+### File requests
+
+To send uploads from [file requests](/docs/guides/file-requests) to a different channel, paste that channel's webhook URL into **On File Request**. Zipline uses the **On Upload** settings for any missing URL, username or avatar before falling back to the defaults.
+
+Set **Content** to `Received {file.name} for {fileRequest.name}` to include the [request name](/docs/guides/variables#file-request) in each notification. Here, `{user.username}` refers to the request owner.
+
+If you leave both **Content** and **Embed** empty, Zipline uses the **On Upload** message. Setting either replaces the entire message for request uploads.
+
 ### Embeds
 
-Additionally, you can fruther customize the messages by using Discord embeds. To enable this just toggle the `Embed` option, and a new section will appear where you can customize the embed.
+Enable **Embed** to customize the Discord embed.
 
 ![Embeds](/img/docs/discord-webhooks-8.png)
 

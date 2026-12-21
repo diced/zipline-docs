@@ -1,0 +1,147 @@
+.hero,
+.features {
+  --glow: 41 108 215;
+  position: relative;
+  isolation: isolate;
+}
+
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(32.5rem, 44vw, 38rem);
+  padding-block: 5rem;
+  text-align: center;
+}
+
+:is(.hero, .features)::before,
+:is(.hero, .features)::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero::before,
+.hero::after {
+  top: calc(-1 * var(--fd-site-nav-height));
+}
+
+.hero::before {
+  background: radial-gradient(ellipse 57% 77% at 50% 42%, rgb(var(--glow) / 0.14), transparent 75%);
+}
+
+.features::before {
+  background: radial-gradient(ellipse closest-side, rgb(var(--glow) / 0.08), transparent);
+}
+
+:is(.hero, .features)::after {
+  background-image: radial-gradient(circle, rgb(var(--glow) / 0.28) 0.8px, transparent 1px);
+  background-size: 21px 21px;
+  mask-image: radial-gradient(ellipse at center, transparent 14%, black 55%, transparent 71%);
+}
+
+.features::after {
+  opacity: 0.65;
+}
+
+.title {
+  font-size: clamp(6.625rem, 13.25vw, 9.875rem);
+  font-weight: 730;
+  line-height: 1.08;
+  letter-spacing: -0.065em;
+  margin-top: -1rem;
+  padding-right: 0.07em;
+}
+
+.description {
+  margin-top: 1.5rem;
+  max-width: 31ch;
+  color: var(--color-gray-500);
+  font-size: 1.375rem;
+  font-weight: 420;
+  line-height: 1.5;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+:global(.dark) :is(.hero, .features) {
+  --glow: 39 104 228;
+}
+
+:global(.dark) .title {
+  background: linear-gradient(#fff 26%, #bcd6ff);
+  background-clip: text;
+  color: transparent;
+}
+
+:global(.dark) .description {
+  color: #abb0be;
+}
+
+.sharex,
+.flameshot,
+.shortcuts {
+  aspect-ratio: 1;
+  width: clamp(3rem, 6.1vw, 4.625rem);
+}
+
+.sharex {
+  left: 14%;
+  top: 34%;
+  rotate: -14deg;
+}
+
+.flameshot {
+  right: 17%;
+  top: 19%;
+  rotate: 12deg;
+  scale: 0.9;
+}
+
+.shortcuts {
+  right: 11%;
+  bottom: 25%;
+  rotate: -9deg;
+}
+
+@media (max-width: 50rem) {
+  .hero {
+    min-height: 35.5rem;
+    padding-block: 9rem;
+  }
+
+  .title {
+    font-size: clamp(4.75rem, 22vw, 7.25rem);
+  }
+
+  .description {
+    max-width: 28ch;
+    margin-top: 1rem;
+    font-size: 1.125rem;
+  }
+
+  .sharex,
+  .flameshot,
+  .shortcuts {
+    width: clamp(2.75rem, 10.5vw, 3.625rem);
+  }
+
+  .sharex {
+    left: 15%;
+    top: 12%;
+  }
+
+  .flameshot {
+    right: 11%;
+    top: 15%;
+    scale: 1;
+  }
+
+  .shortcuts {
+    right: 23%;
+    bottom: 10%;
+  }
+}

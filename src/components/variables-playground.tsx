@@ -6,8 +6,10 @@ import sampleData from '@/lib/parser/sample';
 import { DynamicCodeBlock } from 'fumadocs-ui/components/dynamic-codeblock';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { useIsMounted } from '@/lib/use-is-mounted';
 
 export default function Playground() {
+  const mounted = useIsMounted();
   const [date] = useState(() => new Date());
   const data = sampleData(date);
 
@@ -16,12 +18,8 @@ export default function Playground() {
   );
 
   const [dataOpen, setDataOpen] = useState(false);
-  const [parsed, setParsed] = useState(parseString(value, data));
-
-  const handle = (event: any) => {
-    setValue(event.target.value);
-    setParsed(parseString(event.target.value, data));
-  };
+  const parsed = mounted ? parseString(value, data) : null;
+  const empty = !parsed?.trim();
 
   return (
     <>
@@ -31,21 +29,24 @@ export default function Playground() {
         aria-label='Type out your string here with variables!'
         placeholder='Type out your string here with variables!'
         value={value}
-        onChange={handle}
+        onChange={(event) => setValue(event.currentTarget.value)}
       />
 
       <div
         className={cn(
-          'dark:bg-gray-800 border border-gray-50 dark:border-gray-700 rounded-md p-2 my-2 transition-colors',
-          parsed?.trim().length === 0 ? 'text-gray-200' : 'text-black dark:text-white',
+          'min-h-10 whitespace-pre-wrap dark:bg-gray-800 border border-gray-50 dark:border-gray-700 rounded-md p-2 my-2 transition-colors',
+          empty ? 'text-fd-muted-foreground' : 'text-black dark:text-white',
         )}
-        style={{ whiteSpace: 'pre-wrap' }}
       >
-        {parsed?.trim().length === 0 ? 'Type something!' : parsed}
+        {mounted && (empty ? 'Type something!' : parsed)}
       </div>
 
       <div className='flex-col items-center justify-between mb-12'>
-        <button className='flex items-center space-x-2 p-1 rounded-md' onClick={() => setDataOpen(!dataOpen)}>
+        <button
+          aria-expanded={dataOpen}
+          className='flex items-center space-x-2 p-1 rounded-md'
+          onClick={() => setDataOpen(!dataOpen)}
+        >
           <span className='text-gray-200 dark:text-gray-500'>View Sample Data</span>
 
           <ChevronDown
@@ -57,13 +58,15 @@ export default function Playground() {
         </button>
 
         <div className={cn('overflow-auto transition-all max-h-0', dataOpen && 'max-h-400')}>
-          <DynamicCodeBlock
-            code={JSON.stringify(data, null, 2)}
-            lang='json'
-            codeblock={{
-              title: 'Sample Data',
-            }}
-          />
+          {dataOpen && (
+            <DynamicCodeBlock
+              code={JSON.stringify(data, null, 2)}
+              lang='json'
+              codeblock={{
+                title: 'Sample Data',
+              }}
+            />
+          )}
         </div>
       </div>
     </>

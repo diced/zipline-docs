@@ -14,17 +14,11 @@ import {
   AccordionTrigger,
 } from './ui/accordion';
 
-export function Accordions({
-  type = 'single',
-  ref,
-  className,
-  defaultValue,
-  ...props
-}: ComponentProps<typeof Root>) {
+export function Accordions({ ref, defaultValue, ...props }: ComponentProps<typeof Root>) {
   const rootRef = useRef<HTMLDivElement>(null);
   const composedRef = mergeRefs(ref, rootRef);
-  const [value, setValue] = useState<string | string[]>(() =>
-    type === 'single' ? (defaultValue ?? '') : (defaultValue ?? []),
+  const [value, setValue] = useState<string | string[]>(
+    () => defaultValue ?? (props.type === 'multiple' ? [] : ''),
   );
 
   useEffect(() => {
@@ -43,15 +37,18 @@ export function Accordions({
     }
   }, []);
 
+  if (props.type === 'multiple') {
+    return (
+      <Root ref={composedRef} value={Array.isArray(value) ? value : []} onValueChange={setValue} {...props} />
+    );
+  }
+
   return (
-    // @ts-expect-error
     <Root
-      type={type}
       ref={composedRef}
-      value={value}
+      value={typeof value === 'string' ? value : ''}
       onValueChange={setValue}
-      collapsible={type === 'single' ? true : undefined}
-      className={cn('divide-y divide-fd-border overflow-hidden rounded-lg border bg-fd-card', className)}
+      collapsible
       {...props}
     />
   );

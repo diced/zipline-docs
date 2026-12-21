@@ -2,7 +2,7 @@ import Link from 'fumadocs-core/link';
 import { BookOpen, Home } from 'lucide-react';
 import { buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
-import { SearchButton } from './home/home-buttons';
+import { SearchTrigger } from '@/layouts/shared/slots/search-trigger';
 
 export function NotFoundContent({ className }: { className?: string }) {
   return (
@@ -27,7 +27,14 @@ export function NotFoundContent({ className }: { className?: string }) {
           Docs
         </Link>
 
-        <SearchButton />
+        <SearchTrigger
+          aria-label='Search documentation'
+          color='secondary'
+          size='cta'
+          className='w-full md:w-auto'
+        >
+          Search docs
+        </SearchTrigger>
       </div>
     </div>
   );

@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import Tilt from 'react-parallax-tilt';
-import { Lock, RefreshCw } from 'lucide-react';
+import { useMediaQuery } from 'fumadocs-core/utils/use-media-query';
+import { IconLock, IconRefresh } from '@tabler/icons-react';
 import { cn } from '@/lib/cn';
+import styles from './home-motion.module.css';
 
-const DEFAULT_SCALE = 1.05;
+type WindowAction = 'close' | 'minimize' | 'maximize';
 
 function MacShell({
   children,
@@ -16,108 +18,95 @@ function MacShell({
   decoration: React.ReactNode;
   center?: boolean;
 }) {
-  const [closed, setClosed] = useState(false);
+  const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
+  const [action, setAction] = useState<WindowAction>();
   const [percent, setPercent] = useState(0);
-  const [waiting, setWaiting] = useState(false);
-  const [scale, setScale] = useState(DEFAULT_SCALE);
-  const [minimized, setMinimized] = useState(false);
+  const timer = useRef(0);
+  const windowRef = useCallback(() => () => window.clearTimeout(timer.current), []);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      if (closed && !waiting) {
-        if (percent < 100) {
-          const waitTime = Math.floor(Math.random() * 100) + 100;
-          const percentAdded = Math.floor(Math.random() * 10) + 1;
+  function onAction(next: WindowAction) {
+    window.clearTimeout(timer.current);
+    setAction(next);
+    const restore = () => setAction(undefined);
 
-          setTimeout(() => {
-            setPercent((current) => current + percentAdded);
-          }, waitTime);
-        }
-
-        if (percent >= 100) {
-          setWaiting(true);
-          setTimeout(() => {
-            setClosed(false);
-            setPercent(0);
-            setWaiting(false);
-          }, 2000);
-        }
-      }
-    }, 100);
-
-    return () => clearInterval(interval);
-  }, [percent, closed, waiting]);
-
-  useEffect(() => {
-    if (scale !== DEFAULT_SCALE) {
-      const timeout = setTimeout(() => {
-        setScale(DEFAULT_SCALE);
-      }, 5000);
-      return () => clearTimeout(timeout);
+    if (next !== 'close') {
+      timer.current = window.setTimeout(restore, 5000);
+      return;
     }
-  }, [scale]);
 
-  useEffect(() => {
-    if (minimized) {
-      const timeout = setTimeout(() => {
-        setMinimized(false);
-      }, 5000);
-      return () => clearTimeout(timeout);
+    function restart(progress: number) {
+      setPercent(progress);
+      timer.current =
+        progress >= 100
+          ? window.setTimeout(restore, 2000)
+          : window.setTimeout(() => restart(progress + Math.floor(Math.random() * 10) + 1), 150);
     }
-  }, [minimized]);
+
+    restart(0);
+  }
 
   return (
     <Tilt
-      scale={scale}
+      tiltEnable={!reducedMotion}
+      scale={action === 'maximize' ? 2 : 1.05}
       tiltMaxAngleY={3}
       tiltMaxAngleX={3}
-      className={cn('transition-all', minimized ? 'opacity-0' : 'visible')}
+      className={cn('grid transition-opacity', action === 'minimize' && 'opacity-0')}
     >
-      {closed ? (
-        <div className='flex flex-col justify-center rounded-xl border border-blue-300/50 bg-blue-600 py-8 px-16 text-white transition-all ease-in-out'>
-          <div className='text-8xl font-black'>{':('}</div>
-          <p className='mt-12 font-semibold text-xl'>
+      {action === 'close' && (
+        <div className='col-start-1 row-start-1 flex flex-col justify-center rounded-xl bg-blue-600 px-6 py-4 text-white sm:px-16 sm:py-8'>
+          <div className='text-5xl font-black sm:text-8xl'>{':('}</div>
+          <p className='mt-4 font-semibold sm:mt-12 sm:text-xl'>
             Your PC ran into a problem and needs to restart. We&apos;re just collecting some error info, and
             then we&apos;ll restart for you.
           </p>
-
-          <p className='mt-6 animate-pulse text-xl transition-all ease-in-out'>
+          <p className='mt-4 motion-safe:animate-pulse sm:mt-6 sm:text-xl'>
             {percent >= 100 ? 'Just a moment...' : `${percent}% complete`}
           </p>
         </div>
-      ) : (
-        <div
-          data-reveal='image'
-          className='flex h-full flex-col rounded-xl border border-fd-border bg-fd-card transition-all'
-        >
-          <div className={cn('flex border-b border-fd-border', center && 'grid grid-cols-3')}>
-            <div className={cn('flex items-center space-x-2 p-2', !center && 'border-r border-fd-border')}>
-              <button
-                type='button'
-                aria-label='Close window'
-                className='h-3 w-3 cursor-pointer rounded-full bg-red-500 shadow-lg transition-colors ease-in-out hover:bg-red-600'
-                onClick={() => setClosed(true)}
-              />
-              <button
-                type='button'
-                aria-label='Minimize window'
-                className='h-3 w-3 cursor-pointer rounded-full bg-yellow-500 shadow-lg transition-colors ease-in-out hover:bg-yellow-600'
-                onClick={() => setMinimized(true)}
-              />
-              <button
-                type='button'
-                aria-label='Maximize window'
-                className='h-3 w-3 cursor-pointer rounded-full bg-green-500 shadow-lg transition-colors ease-in-out hover:bg-green-600'
-                onClick={() => setScale(2)}
-              />
-            </div>
+      )}
 
-            {decoration}
+      <div
+        ref={windowRef}
+        data-reveal='image'
+        inert={action === 'minimize' || action === 'close'}
+        className={cn(
+          'col-start-1 row-start-1 min-w-0 rounded-xl border border-fd-border bg-fd-card',
+          action === 'close' && 'invisible',
+        )}
+      >
+        <div className={cn('flex border-b border-fd-border', center && 'grid grid-cols-3')}>
+          <div
+            className={cn(
+              'flex items-center gap-2 p-2 *:size-3 *:cursor-pointer *:rounded-full *:shadow-lg *:transition-colors',
+              !center && 'border-r border-fd-border',
+            )}
+          >
+            <button
+              type='button'
+              aria-label='Close window'
+              className='bg-red-500 hover:bg-red-600'
+              onClick={() => onAction('close')}
+            />
+            <button
+              type='button'
+              aria-label='Minimize window'
+              className='bg-yellow-500 hover:bg-yellow-600'
+              onClick={() => onAction('minimize')}
+            />
+            <button
+              type='button'
+              aria-label='Maximize window'
+              className='bg-green-500 hover:bg-green-600'
+              onClick={() => onAction('maximize')}
+            />
           </div>
 
-          {children}
+          {decoration}
         </div>
-      )}
+
+        {children}
+      </div>
     </Tilt>
   );
 }
@@ -128,100 +117,48 @@ export function MacWindow({ children }: { children: React.ReactNode }) {
       center
       decoration={
         <div className='flex items-center justify-center'>
-          <div className='flex flex-row items-center space-x-2 rounded-md bg-fd-muted/80 px-4 py-[0.01rem] text-sm'>
-            <Lock className='text-teal-500' size={12} />
+          <div className='flex flex-row items-center space-x-2 rounded-md bg-fd-muted/80 px-4 py-[0.01rem] text-sm max-[375px]:space-x-1 max-[375px]:px-1.5 max-[375px]:text-xs'>
+            <IconLock aria-hidden className='text-teal-500' size={12} />
             <span className='text-fd-foreground'>zipline.diced.sh</span>
-            <RefreshCw className='text-fd-muted-foreground' size={12} />
+            <IconRefresh aria-hidden className='text-fd-muted-foreground' size={12} />
           </div>
         </div>
       }
     >
-      <div className='w-full'>{children}</div>
+      {children}
     </MacShell>
   );
 }
 
-type TerminalLine = {
-  text: React.ReactNode;
-  showAfter: number;
-};
-
-export function MacTerminal({ text, lines }: { text: string; lines: TerminalLine[] }) {
-  const [visibleText, setVisibleText] = useState('');
-  const [typingInterval, setTypingInterval] = useState(600);
-  const [outputLines, setOutputLines] = useState(
-    lines.map((line) => ({ visible: false, children: line.text })),
-  );
-  const [visibleIdx, setVisibleIdx] = useState(0);
-  const divRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const isVisible = () => {
-      if (!divRef.current) return false;
-      const { top, bottom } = divRef.current.getBoundingClientRect();
-      const vHeight = window.innerHeight || document.documentElement.clientHeight;
-      return top > 0 && bottom < vHeight;
-    };
-
-    const interval = setInterval(() => {
-      if (!isVisible()) return;
-
-      if (visibleText.length === text.length) {
-        if (visibleIdx !== lines.length) {
-          const { showAfter } = lines[visibleIdx];
-          setTypingInterval(showAfter);
-          setOutputLines((prev) =>
-            prev.map((line, index) => (index === visibleIdx ? { ...line, visible: true } : line)),
-          );
-          setVisibleIdx((prev) => prev + 1);
-        }
-      } else {
-        setVisibleText((prev) => text.substring(0, prev.length + 1));
-        setTypingInterval(Math.floor(Math.random() * 1) + 100);
-      }
-    }, typingInterval);
-
-    return () => clearInterval(interval);
-  }, [visibleText, typingInterval, lines, visibleIdx, text]);
-
-  const showCursor = visibleText.length !== text.length;
-
+export function MacTerminal() {
   return (
     <MacShell
       decoration={
-        <div className='flex items-center font-mono justify-center border-r border-fd-border px-4 text-sm text-fd-muted-foreground'>
+        <div className='flex items-center border-r border-fd-border px-4 font-mono text-sm text-fd-muted-foreground'>
           zsh
         </div>
       }
     >
-      <div className='mt-1 w-full p-2 px-4 font-mono' ref={divRef}>
-        <span className='text-fd-muted-foreground'>/zipline</span> <span>{visibleText}</span>
-        <span
-          className={cn(
-            'ml-1 bg-blue-200 px-1.5 dark:bg-blue-800 transition-all',
-            showCursor ? 'opacity-100' : 'opacity-0',
-          )}
-        />
-      </div>
-      <div className='-mt-2 w-full p-2 px-4 font-mono'>
-        {outputLines.map((line, idx) => (
-          <div
-            key={idx}
-            className={cn(
-              'transition-all duration-200 ease-in-out',
-              line.visible ? 'opacity-100' : 'opacity-0',
-            )}
-          >
-            {line.children}
-          </div>
-        ))}
-      </div>
-      {visibleIdx === lines.length && (
-        <div className='mt-1 w-full p-2 px-4 font-mono'>
+      <div className='px-4 py-3 font-mono'>
+        <div className='mb-2 flex gap-[1ch]'>
           <span className='text-fd-muted-foreground'>/zipline</span>
-          <span className='ml-2 bg-blue-200 px-1.5 dark:bg-blue-800 transition-all animate-pulse' />
+          <span className={cn(styles.command, 'overflow-hidden whitespace-nowrap')}>
+            docker compose up -d
+          </span>
         </div>
-      )}
+        <div className={styles.output}>
+          <div>Creating network &quot;zipline_default&quot;</div>
+          {['postgres', 'zipline'].map((service) => (
+            <div key={service}>
+              Creating zipline_{service}_1 ... <span className='text-green-500'>done</span>
+            </div>
+          ))}
+          <div className='mt-4 text-fd-muted-foreground'>
+            /zipline
+            <span className='ml-2 bg-blue-200 px-1.5 motion-safe:animate-pulse dark:bg-blue-800' />
+          </div>
+        </div>
+      </div>
     </MacShell>
   );
 }

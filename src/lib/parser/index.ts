@@ -14,6 +14,15 @@ export type ParseValue = {
     views: number;
     maxViews: number;
     folderId: string;
+    uploaderName: string | null;
+    uploaderNote: string | null;
+  };
+
+  fileRequest: {
+    id: string;
+    name: string;
+    route: string;
+    vanity: string | null;
   };
 
   url: {
@@ -67,6 +76,7 @@ export function parseString(str: string, value: ParseValue) {
 
   const data = {
     file: value.file || null,
+    fileRequest: value.fileRequest || null,
     url: value.url || null,
     user: value.user || null,
     link: value.link || null,
@@ -80,7 +90,7 @@ export function parseString(str: string, value: ParseValue) {
   };
 
   const re =
-    /\{(?<type>file|url|user|debug|link|metricsUser|metricsZipline)\.(?<prop>\w+)(::(?<mod>(\w+|<|<=|=|>=|>|\^|\$|~|\/)+))?((::(?<mod_tzlocale>\S+?))|(?<mod_check>\[(?<mod_check_true>".*?")\|\|(?<mod_check_false>".*?")\]))?\}/gi;
+    /\{(?<type>file|fileRequest|url|user|debug|link|metricsUser|metricsZipline)\.(?<prop>\w+)(::(?<mod>(\w+|<|<=|=|>=|>|\^|\$|~|\/)+))?((::(?<mod_tzlocale>\S+?))|(?<mod_check>\[(?<mod_check_true>".*?")\|\|(?<mod_check_false>".*?")\]))?\}/gi;
   let matches: RegExpMatchArray | null;
 
   while ((matches = re.exec(str))) {
@@ -105,7 +115,7 @@ export function parseString(str: string, value: ParseValue) {
       continue;
     }
 
-    if (['originalName', 'name'].includes(matches.groups.prop)) {
+    if (matches.groups.type === 'file' && ['originalName', 'name'].includes(matches.groups.prop)) {
       const decoded = decodeURIComponent(
         // @ts-ignore
         escape(getV[matches.groups.prop as keyof ParseValue['file']]),

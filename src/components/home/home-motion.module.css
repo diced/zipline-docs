@@ -1,9 +1,61 @@
-.pending {
-  opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  .pending:not(:focus-within) {
+    opacity: 0;
+  }
+
+  .revealed {
+    animation: reveal 1.4s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+
+  .revealed[data-reveal='image'] {
+    --offset: 14px;
+    animation-duration: 1.6s;
+  }
+
+  .revealed:focus-within {
+    animation-duration: 0s;
+    animation-delay: 0s;
+  }
+
+  .revealed .command {
+    width: 20ch;
+    animation: type 1.3s steps(20);
+  }
+
+  .revealed .output > * {
+    animation: show 0s backwards;
+    animation-delay: 1.7s;
+  }
+
+  .revealed .output > :nth-child(2) {
+    animation-delay: 2.3s;
+  }
+
+  .revealed .output > :nth-child(n + 3) {
+    animation-delay: 2.9s;
+  }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .pending {
-    opacity: 1;
+@keyframes reveal {
+  from {
+    opacity: 0;
+    translate: 0 var(--offset, 8px);
+  }
+}
+
+@keyframes type {
+  from {
+    width: 0;
+  }
+
+  from,
+  to {
+    box-shadow: 1ch 0 var(--color-fd-primary);
+  }
+}
+
+@keyframes show {
+  from {
+    visibility: hidden;
   }
 }

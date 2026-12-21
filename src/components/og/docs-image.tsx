@@ -63,7 +63,7 @@ export function DocsOGImage({
         overflow: 'hidden',
         backgroundColor: ogColors.gray900,
         color: ogColors.gray50,
-        fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
+        fontFamily: 'ui-sans-serif, system-ui, sans-serif',
         padding: '56px 72px',
       }}
     >

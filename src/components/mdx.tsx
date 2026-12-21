@@ -1,4 +1,4 @@
-import { APIPage } from '@/components/api-page';
+import { OpenAPIPage } from '@/components/api-page';
 import { OpenAPIDownloadButton } from '@/components/openapi-dl-button';
 import * as TabComponents from '@/components/tabs';
 import defaultMdxComponents from 'fumadocs-ui/mdx';
@@ -9,9 +9,10 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     ...TabComponents,
-    APIPage,
+    OpenAPIPage,
     OpenAPIDownloadButton,
-    img: (props) => <ImageZoom {...(props as any)} />,
+    img: ({ src, ...props }) =>
+      src instanceof Blob ? <img {...props} src={src} /> : <ImageZoom {...props} src={src} />,
     ...components,
   } satisfies MDXComponents;
 }

@@ -7,6 +7,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { isLayoutTabActive, type LayoutTab } from '@/layouts/shared';
 import { cn } from '@/lib/cn';
 import { mergeRefs } from '@/lib/merge-refs';
+import * as Dialog from '@radix-ui/react-dialog';
 import { cva } from 'class-variance-authority';
 import { usePathname } from 'fumadocs-core/framework';
 import Link from 'fumadocs-core/link';
@@ -73,17 +74,12 @@ export function Sidebar({ banner, components, ...rest }: SidebarProps) {
       <SidebarDrawer>
         <div className='flex flex-col gap-3 p-4 pb-2'>
           <div className='flex justify-end'>
-            <SidebarTrigger
-              className={cn(
-                buttonVariants({
-                  color: 'ghost',
-                  size: 'icon-sm',
-                  className: 'p-2',
-                }),
-              )}
+            <Dialog.Close
+              aria-label='Close Sidebar'
+              className={buttonVariants({ color: 'ghost', size: 'icon-sm', className: 'p-2' })}
             >
               <SidebarIcon />
-            </SidebarTrigger>
+            </Dialog.Close>
           </div>
           {tabs.length > 0 && <SidebarTabsDropdown tabs={tabs} />}
           {banner}
@@ -131,20 +127,22 @@ function SidebarContent({ ref: refProp, className, children, ...props }: Compone
   );
 }
 
-function SidebarDrawer({ children, className, ...props }: ComponentProps<typeof Base.SidebarDrawerContent>) {
+function SidebarDrawer({ children }: { children: ReactNode }) {
+  const { mode } = useSidebar();
+  if (mode !== 'drawer') return null;
+
   return (
-    <>
-      <Base.SidebarDrawerOverlay className='fixed z-40 inset-0 backdrop-blur-xs data-[state=open]:animate-fd-fade-in data-[state=closed]:animate-fd-fade-out' />
-      <Base.SidebarDrawerContent
-        className={cn(
-          'fixed text-[0.9375rem] flex min-h-0 flex-col overflow-hidden shadow-lg border-s inset-e-0 inset-y-0 w-[85%] max-w-[380px] z-40 bg-fd-background data-[state=open]:animate-fd-sidebar-in data-[state=closed]:animate-fd-sidebar-out',
-          className,
-        )}
-        {...props}
+    <Dialog.Portal>
+      <Dialog.Overlay className='fixed z-50 inset-0 backdrop-blur-xs motion-safe:data-[state=open]:animate-fd-fade-in motion-safe:data-[state=closed]:animate-fd-fade-out' />
+      <Dialog.Content
+        id='nd-sidebar-mobile'
+        aria-describedby={undefined}
+        className='fixed text-[0.9375rem] flex min-h-0 flex-col overflow-hidden shadow-lg border-s inset-e-0 inset-y-0 w-[85%] max-w-[380px] z-50 bg-fd-background motion-safe:data-[state=open]:animate-fd-sidebar-in motion-safe:data-[state=closed]:animate-fd-sidebar-out'
       >
+        <Dialog.Title className='sr-only'>Documentation navigation</Dialog.Title>
         {children}
-      </Base.SidebarDrawerContent>
-    </>
+      </Dialog.Content>
+    </Dialog.Portal>
   );
 }
 

@@ -2,7 +2,7 @@
 import { type ButtonProps, buttonVariants } from '@/components/ui/button';
 import { cn } from '@/lib/cn';
 import { useSearchContext } from 'fumadocs-ui/contexts/search';
-import { Search } from 'lucide-react';
+import { IconSearch } from '@tabler/icons-react';
 import type { ComponentProps } from 'react';
 
 export interface SearchTriggerProps extends Omit<ComponentProps<'button'>, 'color'>, ButtonProps {
@@ -11,6 +11,8 @@ export interface SearchTriggerProps extends Omit<ComponentProps<'button'>, 'colo
 
 export function SearchTrigger({
   hideIfDisabled,
+  children,
+  className,
   size = 'icon-sm',
   color = 'ghost',
   ...props
@@ -21,20 +23,14 @@ export function SearchTrigger({
   return (
     <button
       type='button'
-      className={cn(
-        buttonVariants({
-          size,
-          color,
-        }),
-        props.className,
-      )}
       data-search=''
       aria-label='Open Search'
-      onClick={() => {
-        setOpenSearch(true);
-      }}
+      {...props}
+      className={cn(buttonVariants({ size, color }), className)}
+      onClick={() => setOpenSearch(true)}
     >
-      <Search />
+      <IconSearch aria-hidden className='size-4' />
+      {children}
     </button>
   );
 }
@@ -51,24 +47,21 @@ export function FullSearchTrigger({ hideIfDisabled, ...props }: FullSearchTrigge
     <button
       type='button'
       data-search-full=''
+      aria-label='Search docs'
       {...props}
       className={cn(
-        'inline-flex items-center gap-2 rounded-lg border bg-fd-secondary/50 p-1.5 ps-2 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground',
+        'inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-fd-border/70 bg-fd-secondary/50 px-2 ps-3 text-sm whitespace-nowrap text-gray-500 transition-colors hover:border-fd-border hover:bg-fd-accent hover:text-fd-foreground dark:text-gray-300',
         props.className,
       )}
-      onClick={() => {
-        setOpenSearch(true);
-      }}
+      onClick={() => setOpenSearch(true)}
     >
-      <Search className='size-4' />
-      Search...
-      <div className='ms-auto inline-flex gap-0.5'>
+      <IconSearch aria-hidden className='size-4' />
+      Search docs
+      <kbd className='ms-auto inline-flex items-center gap-1 rounded border border-fd-border/70 bg-fd-background/70 px-1.5 py-0.5 text-xs'>
         {hotKey.map((k, i) => (
-          <kbd key={i} className='rounded-md border bg-fd-background px-1.5'>
-            {k.display}
-          </kbd>
+          <span key={i}>{k.display}</span>
         ))}
-      </div>
+      </kbd>
     </button>
   );
 }

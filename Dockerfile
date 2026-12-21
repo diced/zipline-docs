@@ -13,7 +13,7 @@ FROM base AS prepare
 
 RUN apk add --no-cache git
 
-COPY package.json pnpm-lock.yaml .npmrc* source.config.* tsconfig.json ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc* source.config.* tsconfig.json ./
 
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
   pnpm install --frozen-lockfile --ignore-scripts
@@ -52,7 +52,6 @@ RUN addgroup --system --gid 1001 nodejs && \
 COPY --from=builder /zipline/public ./public
 COPY --from=builder --chown=nextjs:nodejs /zipline/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /zipline/.next/static ./.next/static
-COPY --from=builder --chown=nextjs:nodejs /zipline/.source ./
 
 USER nextjs
 EXPOSE 3000

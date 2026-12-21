@@ -1,139 +1,128 @@
 import Link from 'fumadocs-core/link';
-import {
-  Flame,
-  Laptop,
-  MonitorDot,
-  Smartphone,
-  TabletSmartphone,
-  Terminal,
-  type LucideIcon,
-} from 'lucide-react';
+import Image from 'next/image';
 import { cn } from '@/lib/cn';
 
 type HomeUploader = {
   platform: string;
-  name: string;
-  description: React.ReactNode | string;
   href: string;
-  icon: LucideIcon;
+  icon: string;
+  className?: string;
+  iconClassName?: string;
 };
 
-const uploaders: HomeUploader[] = [
-  {
+const uploaders = {
+  ShareX: {
     platform: 'Windows',
-    name: 'ShareX',
-    description: (
-      <>
-        Generate a ready-to-use <span className='font-mono'>.sxcu</span> file from your dashboard and start
-        uploading with one of the most popular Windows screenshot tools.
-      </>
-    ),
     href: '/docs/guides/uploaders/windows-sharex',
-    icon: MonitorDot,
+    icon: 'sharex.svg',
+    className: 'bg-linear-to-b from-white to-[#ced9ec]',
+    iconClassName: 'size-[66%]',
   },
-  {
-    platform: 'macOS',
-    name: 'ishare',
-    description: (
-      <>
-        Upload screenshots and screen recordings on macOS with ishare, using a Zipline-generated{' '}
-        <span className='font-mono'>.iscu</span> file.
-      </>
-    ),
-    href: '/docs/guides/uploaders/macos-ishare',
-    icon: Laptop,
-  },
-  {
-    platform: 'macOS',
-    name: 'iTake',
-    description: (
-      <>
-        Upload screenshots, screen recordings and files on macOS with iTake, using a Zipline-generated{' '}
-        <span className='font-mono'>.itup</span> file.
-      </>
-    ),
-    href: '/docs/guides/uploaders/macos-itake',
-    icon: Laptop,
-  },
-  {
+  Flameshot: {
     platform: 'Linux',
-    name: 'Flameshot',
-    description: 'Capture screenshots with Flameshot and upload them straight to your Zipline instance.',
     href: '/docs/guides/uploaders/flameshot',
-    icon: Flame,
+    icon: 'flameshot.svg',
+    className: 'bg-[#8800aa] after:bg-linear-to-b after:from-pink-500/40 after:to-transparent',
   },
-  {
+  ishare: {
+    platform: 'macOS',
+    href: '/docs/guides/uploaders/macos-ishare',
+    icon: 'ishare.png',
+    iconClassName: 'scale-125', // The macOS icon includes transparent padding.
+  },
+  iTake: {
+    platform: 'macOS',
+    href: '/docs/guides/uploaders/macos-itake',
+    icon: 'itake.png',
+  },
+  'Apple Shortcuts': {
     platform: 'iOS / macOS',
-    name: 'Apple Shortcuts',
-    description:
-      'Install the official Zipline shortcut to upload files and shorten URLs from your iPhone, iPad, or Mac.',
     href: '/docs/guides/uploaders/ios-shortcuts',
-    icon: Smartphone,
+    icon: 'shortcuts.png',
   },
-  {
+  xshare: {
     platform: 'Android',
-    name: 'xshare',
-    description:
-      'Use the xshare Android app with a Zipline-generated config to upload files from anywhere on your device.',
     href: '/docs/guides/uploaders/android-xshare',
-    icon: TabletSmartphone,
+    icon: 'xshare.png',
+    className: 'bg-linear-to-b from-[#dffffc] to-[#65ded7]',
+    iconClassName: 'size-[82%]',
   },
-  {
+  'Shell script': {
     platform: 'Cross-platform',
-    name: 'Shell Script',
-    description:
-      'Prefer the terminal? Generate a shell script that uploads any file or URL with a single command.',
     href: '/docs/guides/uploaders/shell-script',
-    icon: Terminal,
+    icon: 'terminal.svg',
+    className: 'bg-linear-to-b from-[#525969] to-[#12151e]',
+    iconClassName: 'size-[82%] invert',
   },
-];
+} satisfies Record<string, HomeUploader>;
 
-function UploaderCard({
-  platform,
-  name,
-  description,
-  href,
-  icon: Icon,
-  index,
-}: HomeUploader & { index: number }) {
+function UploaderIcon({ uploader, className }: { uploader: HomeUploader; className: string }) {
+  return (
+    <span
+      className={cn(
+        'relative grid place-items-center overflow-hidden rounded-[25%] shadow-lg',
+        'after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_1.5px_1px_#ffffff80,inset_0_-3px_3px_#0003,inset_0_0_0_1px_#ffffff24]',
+        'motion-safe:transition-transform motion-safe:group-hover:-translate-y-1 motion-safe:group-focus-visible:-translate-y-1',
+        uploader.className,
+        className,
+      )}
+    >
+      <Image
+        src={`/img/uploaders/${uploader.icon}`}
+        alt=''
+        width={64}
+        height={64}
+        unoptimized
+        className={cn('size-full', uploader.iconClassName)}
+      />
+    </span>
+  );
+}
+
+export function FeaturedUploader({ name, className }: { name: keyof typeof uploaders; className: string }) {
+  const uploader = uploaders[name];
+
   return (
     <Link
-      href={href}
-      data-reveal
-      data-reveal-delay={(index % 3) * 80}
-      className='group relative w-full grow rounded-md p-0 transition-all hover:-translate-y-1 hover:p-0.5 hover:shadow-2xl'
+      href={uploader.href}
+      aria-label={`${name} setup guide`}
+      className={cn('group absolute rounded-[25%] focus-visible:outline-offset-4', className)}
     >
-      <div className='absolute inset-0 rounded-md bg-linear-to-r from-blue-100 to-blue-500 bg-size-[200%_200%] p-[10px] opacity-0 transition-opacity group-hover:animate-[gradient-spin_3s_linear_infinite] group-hover:opacity-100' />
-
-      <div className='relative flex h-full flex-col rounded-md border border-fd-border bg-fd-card p-4 shadow-md'>
-        <div className='flex items-center justify-between'>
-          <Icon className='h-8 w-8 rounded-md bg-fd-muted p-1 text-fd-muted-foreground' />
-          <span className='rounded-full border border-fd-border bg-fd-muted px-3 py-1 text-xs font-semibold text-fd-muted-foreground'>
-            {platform}
-          </span>
-        </div>
-
-        <span
-          className={cn(
-            'mt-4 flex items-center text-2xl font-bold transition-all md:text-3xl',
-            'group-hover:underline group-hover:decoration-blue-500',
-          )}
-        >
-          {name}
-        </span>
-
-        <p className='mt-2 grow text-lg text-fd-muted-foreground md:text-xl'>{description}</p>
-      </div>
+      <UploaderIcon uploader={uploader} className='size-full shadow-[0_14px_30px_-10px_#0616344d]' />
     </Link>
   );
 }
 
 export function HomeUploaders() {
   return (
-    <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-      {uploaders.map((uploader, index) => (
-        <UploaderCard key={uploader.name} {...uploader} index={index} />
+    <ul className='mx-auto mt-10 flex max-w-lg flex-wrap gap-y-8 text-center sm:mt-14 lg:max-w-[70rem]'>
+      {Object.entries(uploaders).map(([name, uploader], index) => (
+        <li
+          key={name}
+          data-reveal
+          style={{ animationDelay: `${index * 50}ms` }}
+          className='w-1/4 grow lg:w-1/7'
+        >
+          <Link
+            href={uploader.href}
+            className='group inline-flex max-w-full flex-col items-center rounded-xl focus-visible:outline-offset-4'
+          >
+            <UploaderIcon uploader={uploader} className='mb-3 size-12 sm:mb-4 sm:size-16' />
+            <span
+              className={cn(
+                'text-[0.6875rem] font-semibold tracking-tight min-[390px]:text-xs sm:text-sm lg:text-base',
+                'transition-colors group-hover:text-fd-primary group-focus-visible:text-fd-primary',
+              )}
+            >
+              {name}
+            </span>
+            <span className='mt-1 text-[0.6875rem] text-gray-500 sm:text-xs lg:text-sm dark:text-gray-300'>
+              {uploader.platform}
+            </span>
+            <span className='sr-only'> setup guide</span>
+          </Link>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }

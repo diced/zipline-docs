@@ -3,7 +3,7 @@ title: HTTP Webhooks
 description: Configure HTTP webhooks to send JSON POST requests to specified URLs
 ---
 
-If you have enabled [HTTP Webhooks](/docs/config/settings#http-webhooks) within the dashboard settings, Zipline will send a POST request to the URL with the file/url information.
+In [Server Settings](/docs/config/settings#http-webhooks), enter a URL for each event you want to receive. Zipline sends a JSON POST request to that URL.
 
 ## Events
 
@@ -25,36 +25,27 @@ This event is triggered when a file is uploaded to Zipline.
       "username": "administrator",
       "createdAt": "2024-08-26T04:25:45.005Z",
       "updatedAt": "2024-09-17T23:50:24.492Z",
-      "role": "SUPERADMIN",
-      "view": {},
-      "quickLinks": [],
-      "totpEnabled": false,
-      "quota": null,
-      "sessions": [
-        {
-          "id": "EXAMPLE_SESSION_ID",
-          "createdAt": "2024-09-17T23:50:24.492Z",
-          "ua": "Mozilla/5.0",
-          "client": "Chrome",
-          "device": "Desktop",
-          "userId": "cm0ahwkkt00025216yi47btrb"
-        }
-      ]
+      "role": "SUPERADMIN"
     },
     "file": {
+      "id": "cm19o84j60008rjuy4ufwlw7d",
       "createdAt": "2024-09-19T19:14:37.938Z",
       "updatedAt": "2024-09-19T19:14:37.938Z",
       "deletesAt": null,
-      "favorite": false,
-      "id": "cm19o84j60008rjuy4ufwlw7d",
-      "originalName": null,
       "name": "uGILmB.png",
+      "originalName": null,
       "size": 124104,
       "type": "image/png",
       "views": 0,
       "maxViews": null,
+      "favorite": false,
       "anonymous": false,
+      "uploaderName": null,
+      "uploaderNote": null,
+      "discordPreviewMode": null,
+      "discordComponentEmbed": null,
       "folderId": null,
+      "fileRequestId": null,
       "thumbnail": null,
       "tags": []
     },
@@ -65,6 +56,30 @@ This event is triggered when a file is uploaded to Zipline.
   }
 }
 ```
+
+### `fileRequest`
+
+Set **On File Request** to receive a separate event for each file uploaded through a [file request](/docs/guides/file-requests).
+
+| Header                   | Value         |
+| ------------------------ | ------------- |
+| `x-zipline-webhook`      | `true`        |
+| `x-zipline-webhook-type` | `fileRequest` |
+
+The payload follows the [upload](#upload) example with `type` set to `fileRequest` and an additional `data.fileRequest` object.
+
+```json title="data.fileRequest"
+{
+  "id": "gujhyl7pyi9xoi6v3mpkmfap",
+  "name": "Wedding photos",
+  "route": "/request",
+  "vanity": "wedding-photos"
+}
+```
+
+`data.user` identifies the request owner. The guest's optional name and note are in `data.file.uploaderName` and `data.file.uploaderNote`. Even when a guest enters a name, `data.file.anonymous` is `true`.
+
+If **On File Request** is blank, Zipline sends the event to **On Upload** if configured. Both the header and the payload use `upload` as the event type, but the payload still includes `data.fileRequest`.
 
 ### `shorten`
 
@@ -84,21 +99,7 @@ This event is triggered when a URL is shortened.
       "username": "administrator",
       "createdAt": "2024-08-26T04:25:45.005Z",
       "updatedAt": "2024-09-17T23:50:24.492Z",
-      "role": "SUPERADMIN",
-      "view": {},
-      "quickLinks": [],
-      "totpEnabled": false,
-      "quota": null,
-      "sessions": [
-        {
-          "id": "EXAMPLE_SESSION_ID",
-          "createdAt": "2024-09-17T23:50:24.492Z",
-          "ua": "Mozilla/5.0",
-          "client": "Chrome",
-          "device": "Desktop",
-          "userId": "cm0ahwkkt00025216yi47btrb"
-        }
-      ]
+      "role": "SUPERADMIN"
     },
     "url": {
       "id": "cm19o9at4000arjuyg2n8t7rv",
@@ -110,10 +111,12 @@ This event is triggered when a URL is shortened.
       "views": 0,
       "maxViews": null,
       "enabled": true,
+      "discordPreviewMode": "destination",
+      "discordComponentEmbed": null,
       "userId": "cm0ahwkkt00025216yi47btrb"
     },
     "link": {
-      "returned": "http://localhost:3333/go/google"
+      "returned": "http://localhost:3000/go/google"
     }
   }
 }
@@ -138,6 +141,7 @@ function receive(
 
   // handle data in parsed...
   // if (type === 'upload') handleUpload(parsed);
+  // if (type === 'fileRequest') handleFileRequest(parsed);
   // if (type === 'shorten') handleShorten(parsed);
 
   console.log(`recv(${type}) data: `, parsed);
@@ -191,6 +195,7 @@ class WebhookHandler(BaseHTTPRequestHandler):
       print(f"recv({type}) data:", parsed)
       # handle data in parsed...
       # if type == 'upload': handle_upload(parsed)
+      # if type == 'fileRequest': handle_file_request(parsed)
       # if type == 'shorten': handle_shorten(parsed)
     except json.JSONDecodeError:
       self.send_response(400)
@@ -213,7 +218,7 @@ if __name__ == '__main__':
   run()
 ```
 
-## Exmaple Go Server
+## Example Go Server
 
 ```go title="webhook.go"
 package main
@@ -237,6 +242,7 @@ func receive(data []byte, headers http.Header) {
 
 	// handle data in parsed...
 	// if type_ == "upload" { handleUpload(parsed) }
+	// if type_ == "fileRequest" { handleFileRequest(parsed) }
 	// if type_ == "shorten" { handleShorten(parsed) }
 
 	fmt.Printf("recv(%s): %+v\n", type_, parsed)

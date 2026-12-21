@@ -1,16 +1,18 @@
+import type { Metadata } from 'next';
+import Link from 'fumadocs-core/link';
+import { IconArrowUpRight, IconChevronDown, IconRefresh } from '@tabler/icons-react';
 import { cn } from '@/lib/cn';
 import { getReleases, type GithubRelease } from '@/lib/github';
-import Link from 'fumadocs-core/link';
-import { ChevronDown, ExternalLink, GitBranch, RefreshCcw } from 'lucide-react';
-import type { Metadata } from 'next';
+
+const description = 'Browse the latest Zipline v4 releases with full changelogs from GitHub.';
 
 export const metadata: Metadata = {
   title: 'Releases',
-  description: 'Browse the latest Zipline v4 releases with full changelogs from GitHub.',
+  description,
   openGraph: {
     url: 'https://zipline.diced.sh/releases',
     title: 'Releases · Zipline',
-    description: 'Browse the latest Zipline v4 releases with full changelogs from GitHub.',
+    description,
     images: [{ url: '/img/og-banner.png' }],
   },
   twitter: {
@@ -27,97 +29,87 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-function formatDate(value: string | null): string {
-  if (!value) return 'Unknown date';
-  const ts = Date.parse(value);
-  if (Number.isNaN(ts)) return 'Unknown date';
-  return dateFormatter.format(new Date(ts));
+function formatDate(value: string | null) {
+  const timestamp = Date.parse(value ?? '');
+  return Number.isNaN(timestamp) ? 'Unknown date' : dateFormatter.format(timestamp);
 }
 
-function ReleaseBadge({
-  children,
-  variant,
-}: {
-  children: React.ReactNode;
-  variant: 'latest' | 'prerelease';
-}) {
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium',
-        variant === 'latest' && 'border-green-500/40 bg-green-500/10 text-green-700 dark:text-green-300',
-        variant === 'prerelease' &&
-          'border-yellow-500/40 bg-yellow-500/10 text-yellow-700 dark:text-yellow-300',
-      )}
-    >
-      {children}
-    </span>
-  );
-}
-
-function ReleaseCard({ release, isLatest }: { release: GithubRelease; isLatest: boolean }) {
+function ReleaseEntry({ release, isLatest }: { release: GithubRelease; isLatest: boolean }) {
   const anchorId = release.tag_name.replace(/[^\w.-]/g, '');
 
   return (
-    <details
-      id={anchorId}
-      open={isLatest || undefined}
-      className='group scroll-mt-24 overflow-hidden rounded-xl border border-fd-border bg-fd-card shadow-sm transition-colors open:border-fd-ring/60 hover:border-fd-ring/60'
-    >
-      <summary
-        className={cn(
-          'flex cursor-pointer list-none flex-col gap-3 p-2 transition-colors md:flex-row md:items-center md:justify-between md:gap-4 md:p-3.5',
-          '[&::-webkit-details-marker]:hidden',
-          'group-open:border-b group-open:border-fd-border',
-          'hover:bg-fd-muted/40',
-        )}
-      >
-        <div className='flex min-w-0 flex-1 flex-col gap-2 px-3'>
-          <div className='flex flex-wrap items-center gap-2'>
-            <span className='inline-flex items-center gap-2 font-mono text-2xl font-bold tracking-tight text-fd-foreground'>
-              <GitBranch className='size-5 text-fd-muted-foreground' />
-              {release.tag_name}
-            </span>
-            {isLatest && <ReleaseBadge variant='latest'>Latest</ReleaseBadge>}
-            {release.prerelease && <ReleaseBadge variant='prerelease'>Pre-release</ReleaseBadge>}
-          </div>
-
-          {release.name && release.name !== release.tag_name && (
-            <p className='text-base font-medium text-fd-muted-foreground'>{release.name}</p>
+    <li className='relative border-l border-fd-border/70 pl-5 md:pl-8'>
+      <details id={anchorId} open={isLatest} className='group scroll-mt-32 border-b border-fd-border/60'>
+        <summary
+          className={cn(
+            'flex cursor-pointer list-none items-start justify-between gap-3 py-5 outline-offset-4',
+            'transition-colors hover:text-blue-600 dark:hover:text-blue-300 [&::-webkit-details-marker]:hidden',
           )}
-
-          <div className='flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fd-muted-foreground'>
-            <time dateTime={release.published_at ?? undefined}>{formatDate(release.published_at)}</time>
-          </div>
-        </div>
-
-        <div className='flex shrink-0 items-center gap-2 self-end md:self-center'>
-          <a
-            href={release.html_url}
-            target='_blank'
-            rel='noreferrer noopener'
-            className='inline-flex items-center gap-1.5 rounded-md border border-fd-border bg-fd-secondary px-3 py-1.5 text-sm font-medium text-fd-secondary-foreground transition-colors hover:bg-fd-secondary/50 hover:text-fd-foreground'
-          >
-            View on GitHub
-            <ExternalLink className='size-3.5' />
-          </a>
+        >
           <span
             aria-hidden
-            className='inline-flex size-9 items-center justify-center rounded-md text-fd-muted-foreground transition-transform group-open:rotate-180'
-          >
-            <ChevronDown className='size-5' />
+            className={cn(
+              'absolute top-[34px] left-0 size-2.5 -translate-1/2 rounded-full ring-4 ring-fd-background',
+              isLatest
+                ? 'bg-blue-500 dark:bg-blue-400'
+                : 'bg-gray-200 group-open:bg-blue-400 dark:bg-gray-600',
+            )}
+          />
+          <span className='min-w-0 wrap-anywhere'>
+            <span className='flex flex-wrap items-center gap-2.5'>
+              <span className='font-mono text-xl font-semibold tracking-tight'>{release.tag_name}</span>
+              {isLatest && (
+                <span className='rounded-md bg-blue-500/10 px-2 py-0.5 text-xs font-semibold text-blue-600 dark:bg-blue-400/15 dark:text-blue-300'>
+                  Latest
+                </span>
+              )}
+              {release.prerelease && (
+                <span className='rounded-md bg-fd-muted px-2 py-0.5 text-xs font-medium text-gray-600 dark:text-gray-200'>
+                  Pre-release
+                </span>
+              )}
+            </span>
+            <time
+              className='mt-1 block text-sm text-gray-500 md:absolute md:top-6 md:right-full md:mt-0 md:w-44 dark:text-gray-300'
+              dateTime={release.published_at ?? undefined}
+            >
+              {formatDate(release.published_at)}
+            </time>
+            {release.name && release.name !== release.tag_name && (
+              <span className='mt-1 block text-sm text-gray-500 dark:text-gray-300'>{release.name}</span>
+            )}
           </span>
-        </div>
-      </summary>
-
-      <div className='px-6 pb-6 pt-5 md:px-8 md:pb-8'>
+          <IconChevronDown
+            aria-hidden
+            className='mt-1 mr-10 size-5 shrink-0 group-open:rotate-180 motion-safe:transition-transform md:mr-24'
+          />
+        </summary>
         {release.body ? (
-          <div className='prose prose-sm max-w-none' dangerouslySetInnerHTML={{ __html: release.body }} />
+          <div
+            className={cn(
+              'prose prose-sm pb-8 wrap-anywhere [&_pre]:overflow-x-auto',
+              '[&_a]:text-blue-600 dark:[&_a]:text-blue-300',
+            )}
+            dangerouslySetInnerHTML={{ __html: release.body }}
+          />
         ) : (
-          <p className='text-sm italic text-fd-muted-foreground'>Unable to fetch release notes.</p>
+          <p className='pb-6 text-sm text-gray-500 dark:text-gray-300'>Release notes are unavailable.</p>
         )}
-      </div>
-    </details>
+      </details>
+      <a
+        href={release.html_url}
+        target='_blank'
+        rel='noreferrer noopener'
+        aria-label={`View ${release.tag_name} on GitHub`}
+        className={cn(
+          'absolute top-4 right-0 inline-flex h-9 items-center gap-1 rounded-md px-2 text-sm',
+          'text-gray-500 transition-colors hover:bg-fd-muted hover:text-fd-foreground dark:text-gray-300',
+        )}
+      >
+        <span className='hidden md:inline'>GitHub</span>
+        <IconArrowUpRight aria-hidden className='size-4' />
+      </a>
+    </li>
   );
 }
 
@@ -126,54 +118,44 @@ export default async function ReleasesPage() {
   const latestTag = releases?.find((r) => !r.prerelease)?.tag_name;
 
   return (
-    <main className='mx-auto w-full max-w-(--fd-layout-width,1400px) px-6 py-16 md:px-8'>
-      <section className='mx-auto max-w-4xl text-center'>
-        <h1 className='text-5xl font-black sm:text-6xl'>
-          <span className='bg-linear-to-r from-blue-600 via-blue-400 to-blue-600 bg-size-[200%_200%] bg-clip-text text-transparent'>
-            Releases
+    <section className='mx-auto w-full max-w-[1004px] px-6 py-12 md:px-8 md:py-20'>
+      <header
+        className={cn(
+          'faded-divider grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-2 border-b pb-6',
+          'sm:grid-cols-[1fr_auto_auto] sm:gap-5 sm:pb-8',
+        )}
+      >
+        <h1 className='text-4xl font-bold tracking-[-0.045em] sm:text-5xl'>Releases</h1>
+        <span className='inline-flex items-center gap-2 text-sm text-gray-500 max-sm:row-start-2 dark:text-gray-300'>
+          <IconRefresh aria-hidden className='size-3.5' />
+          Updates hourly
+        </span>
+        <Link
+          href='https://github.com/diced/zipline/releases'
+          className='inline-flex items-center gap-1.5 rounded-lg border border-fd-border/80 px-3 py-2 text-sm font-medium transition-colors hover:bg-fd-muted sm:px-3.5'
+        >
+          <span>
+            <span className='max-sm:sr-only'>All releases on </span>GitHub
           </span>
-        </h1>
-        <div className='mt-6 flex flex-wrap items-center justify-center gap-3'>
-          <Link
-            href='https://github.com/diced/zipline/releases'
-            className='inline-flex items-center gap-1.5 rounded-md border border-fd-border bg-fd-secondary px-3 py-1.5 text-sm font-medium text-fd-secondary-foreground transition-colors hover:bg-fd-secondary/50 hover:text-fd-foreground'
-          >
-            All releases on GitHub
-            <ExternalLink className='size-3.5' />
-          </Link>
-          <span className='inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs text-fd-muted-foreground'>
-            <RefreshCcw className='size-3.5' />
-            Updates hourly
-          </span>
-        </div>
-      </section>
+          <IconArrowUpRight aria-hidden className='size-4' />
+        </Link>
+      </header>
 
-      {!releases?.length ? (
-        <div className='mx-auto mt-16 max-w-2xl rounded-xl border border-fd-border bg-fd-card p-8 text-center'>
-          <p className='text-lg font-semibold'>
-            {releases === null ? 'Unable to load releases' : 'No releases available'}
-          </p>
-          <p className='mt-2 text-sm text-fd-muted-foreground'>
-            Browse the releases on{' '}
-            <a
-              href='https://github.com/diced/zipline/releases'
-              target='_blank'
-              rel='noreferrer noopener'
-              className='font-medium text-fd-primary hover:underline'
-            >
-              GitHub
-            </a>
-            .
-          </p>
-        </div>
+      {releases?.length ? (
+        <ol className='ml-1 md:ml-44'>
+          {releases.map((release) => (
+            <ReleaseEntry
+              key={release.tag_name}
+              release={release}
+              isLatest={release.tag_name === latestTag}
+            />
+          ))}
+        </ol>
       ) : (
-        <div className='mx-auto mt-16 flex max-w-4xl flex-col gap-7'>
-          {releases.map((release) => {
-            const isLatest = release.tag_name === latestTag;
-            return <ReleaseCard key={release.tag_name} release={release} isLatest={isLatest} />;
-          })}
-        </div>
+        <p className='py-10 text-gray-500 dark:text-gray-300'>
+          {releases === null ? 'Unable to load releases from GitHub.' : 'No releases available.'}
+        </p>
       )}
-    </main>
+    </section>
   );
 }

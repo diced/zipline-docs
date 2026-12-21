@@ -1,7 +1,7 @@
 'use client';
 
 import { type HTMLAttributes, useState } from 'react';
-import { X } from 'lucide-react';
+import { IconX } from '@tabler/icons-react';
 import { cn } from '@/lib/cn';
 import { buttonVariants } from './ui/button';
 
@@ -86,7 +86,7 @@ export function Banner({
             }),
           )}
         >
-          <X />
+          <IconX aria-hidden />
         </button>
       ) : null}
     </div>
@@ -101,16 +101,14 @@ function flow({ colors }: { colors: string[] }) {
     <>
       <div
         className='absolute inset-0 -z-1'
-        style={
-          {
-            maskImage,
-            maskComposite: 'intersect',
-            animation: 'fd-moving-banner 20s linear infinite',
-            backgroundImage: `repeating-linear-gradient(70deg, ${[...colors, colors[0]].map((color, i) => `${color} ${(i * 50) / colors.length}%`).join(', ')})`,
-            backgroundSize: '200% 100%',
-            filter: 'saturate(2)',
-          } as object
-        }
+        style={{
+          maskImage,
+          maskComposite: 'intersect',
+          animation: 'fd-moving-banner 20s linear infinite',
+          backgroundImage: `repeating-linear-gradient(70deg, ${[...colors, colors[0]].map((color, i) => `${color} ${(i * 50) / colors.length}%`).join(', ')})`,
+          backgroundSize: '200% 100%',
+          filter: 'saturate(2)',
+        }}
       />
       <style>
         {`@keyframes fd-moving-banner {

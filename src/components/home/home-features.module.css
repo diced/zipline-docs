@@ -1,0 +1,72 @@
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: center;
+  padding-block: 1.5rem 2rem;
+  outline-offset: -3px;
+}
+
+/* The grid clips the outside rules, leaving only the dividers between features. */
+.panel::before,
+.panel::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.panel::before {
+  left: -1px;
+  inset-block: 0;
+  width: 1px;
+  background: linear-gradient(transparent, var(--divider-color) 25% 75%, transparent);
+}
+
+.panel::after {
+  top: -1px;
+  inset-inline: 0;
+  height: 1px;
+  background: var(--divider-gradient);
+}
+
+.panel:is(:hover, :focus-visible) h3 {
+  color: var(--color-blue-600);
+}
+
+:global(.dark) .panel:is(:hover, :focus-visible) h3 {
+  color: var(--color-blue-300);
+}
+
+.panel:is(:hover, :focus-visible) h3 svg {
+  color: inherit;
+}
+
+.preview {
+  display: grid;
+  place-items: center;
+  position: relative;
+  container-type: inline-size;
+  height: 8rem;
+  margin: 0 0.5rem 1rem;
+}
+
+.panel:first-child .preview {
+  height: 9rem;
+}
+
+@media (min-width: 48rem) {
+  .panel:nth-child(2) .preview {
+    height: 9rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .preview {
+    transition: translate 200ms ease;
+  }
+
+  .panel:is(:hover, :focus-visible) .preview {
+    translate: 0 -0.25rem;
+  }
+}

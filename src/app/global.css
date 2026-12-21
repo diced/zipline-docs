@@ -96,9 +96,15 @@
   }
 
   body {
+    --divider-color: color-mix(in srgb, var(--color-fd-border) 80%, transparent);
+    --divider-gradient: linear-gradient(90deg, transparent, var(--divider-color) 20% 80%, transparent);
     background-color: var(--color-fd-background);
     color: var(--color-fd-foreground);
   }
+}
+
+.faded-divider {
+  border-image: var(--divider-gradient) 1;
 }
 
 .dark #nd-sidebar {
@@ -122,20 +128,6 @@
 .docs-sidebar-placeholder {
   top: calc(var(--fd-banner-height, 0px) + var(--fd-site-nav-height, 0px));
   height: calc(var(--fd-docs-height) - var(--fd-banner-height, 0px) - var(--fd-site-nav-height, 0px));
-}
-
-@keyframes gradient-spin {
-  0% {
-    background-position: 0% 50%;
-  }
-
-  50% {
-    background-position: 100% 50%;
-  }
-
-  100% {
-    background-position: 0% 50%;
-  }
 }
 
 /* scroll bar */

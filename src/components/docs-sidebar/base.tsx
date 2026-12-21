@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/collapsible';
 import { ScrollArea, ScrollViewport } from '@/components/ui/scroll-area';
 import { cn } from '@/lib/cn';
-import { Presence } from '@radix-ui/react-presence';
+import * as Dialog from '@radix-ui/react-dialog';
 import { usePathname } from 'fumadocs-core/framework';
 import Link, { type LinkProps } from 'fumadocs-core/link';
 import { useMediaQuery } from 'fumadocs-core/utils/use-media-query';
@@ -64,8 +64,8 @@ export function SidebarProvider({ defaultOpenLevel = 0, prefetch, children }: Si
   const pathname = usePathname();
   const mode: Mode = useMediaQuery('(width < 768px)') ? 'drawer' : 'full';
 
-  useOnChange(pathname, () => {
-    if (closeOnRedirectRef.current) {
+  useOnChange([pathname, mode], () => {
+    if (mode === 'full' || closeOnRedirectRef.current) {
       setOpen(false);
     }
     closeOnRedirectRef.current = true;
@@ -87,7 +87,9 @@ export function SidebarProvider({ defaultOpenLevel = 0, prefetch, children }: Si
         [open, collapsed, defaultOpenLevel, prefetch, mode],
       )}
     >
-      {children}
+      <Dialog.Root open={open} onOpenChange={setOpen}>
+        {children}
+      </Dialog.Root>
     </SidebarContext>
   );
 }
@@ -174,38 +176,6 @@ export function SidebarViewport({
         {children}
       </ScrollViewport>
     </ScrollArea>
-  );
-}
-
-export function SidebarDrawerOverlay(props: ComponentProps<'div'>) {
-  const { open, setOpen, mode } = useSidebar();
-
-  if (mode !== 'drawer') return;
-  return (
-    <Presence present={open}>
-      <div data-state={open ? 'open' : 'closed'} onClick={() => setOpen(false)} {...props} />
-    </Presence>
-  );
-}
-
-export function SidebarDrawerContent({ className, children, ...props }: ComponentProps<'aside'>) {
-  const { open, mode } = useSidebar();
-  const state = open ? 'open' : 'closed';
-
-  if (mode !== 'drawer') return;
-  return (
-    <Presence present={open}>
-      {({ present }) => (
-        <aside
-          id='nd-sidebar-mobile'
-          data-state={state}
-          className={cn(!present && 'invisible', className)}
-          {...props}
-        >
-          {children}
-        </aside>
-      )}
-    </Presence>
   );
 }
 
@@ -329,13 +299,14 @@ export function SidebarFolderContent(props: CollapsibleContentProps) {
   return <CollapsibleContent {...props}>{props.children}</CollapsibleContent>;
 }
 
-export function SidebarTrigger({ children, ...props }: ComponentProps<'button'>) {
-  const { setOpen } = useSidebar();
-
+export function SidebarTrigger(props: ComponentProps<'button'>) {
+  const { open } = useSidebar();
   return (
-    <button aria-label='Open Sidebar' onClick={() => setOpen((prev) => !prev)} {...props}>
-      {children}
-    </button>
+    <Dialog.Trigger
+      aria-label='Open Sidebar'
+      aria-controls={open ? 'nd-sidebar-mobile' : undefined}
+      {...props}
+    />
   );
 }
 

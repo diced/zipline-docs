@@ -12,18 +12,25 @@ import {
 import { type ThemeSwitchProps, ThemeSwitch } from './slots/theme-switch';
 
 export function LinkItem({
-  ref,
   item,
+  active,
+  children,
   ...props
 }: Omit<ComponentProps<'a'>, 'href'> & {
   item: Extract<LinkItemType, { url: string }>;
+  active?: boolean;
 }) {
   const pathname = usePathname();
-  const active = isLinkItemActive(item, pathname);
+  const linkProps = { ...props, href: item.url, 'data-active': active ?? isLinkItemActive(item, pathname) };
+
+  // Native anchors scroll again even when the current URL already has the same hash.
+  if (!item.external && item.url.startsWith(`${pathname}#`)) {
+    return <a {...linkProps}>{children}</a>;
+  }
 
   return (
-    <Link ref={ref} href={item.url} external={item.external} {...props} data-active={active}>
-      {props.children}
+    <Link external={item.external} {...linkProps}>
+      {children}
     </Link>
   );
 }

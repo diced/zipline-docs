@@ -16,6 +16,15 @@ export default function sampleData(date: Date = new Date()): ParseValue {
       views: 12345,
       maxViews: 1000000,
       folderId: 'cm1dvw7xo000208kv7bhiebxl',
+      uploaderName: 'Sam',
+      uploaderNote: 'Photos from the ceremony',
+    },
+
+    fileRequest: {
+      id: 'gujhyl7pyi9xoi6v3mpkmfap',
+      name: 'Wedding photos',
+      route: '/request',
+      vanity: 'wedding-photos',
     },
 
     url: {

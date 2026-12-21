@@ -24,7 +24,19 @@ export function EditOnGithub({ className, ...props }: ComponentProps<'a'>) {
   );
 }
 
-const markdownCache = new Map<string, Promise<string>>();
+const markdownCache = new Map<string, string>();
+
+async function loadMarkdown(url: string) {
+  const cached = markdownCache.get(url);
+  if (cached !== undefined) return cached;
+
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`Failed to load Markdown (${response.status})`);
+
+  const text = await response.text();
+  markdownCache.set(url, text);
+  return text;
+}
 
 export function MarkdownCopyButton({
   markdownUrl,
@@ -34,36 +46,32 @@ export function MarkdownCopyButton({
 }: ComponentProps<'button'> & {
   markdownUrl: string;
 }) {
-  const [isLoading, setLoading] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'loading' | 'error'>('idle');
   const [checked, onClick] = useCopyButton(async () => {
-    const cached = markdownCache.get(markdownUrl);
-    if (cached) return navigator.clipboard.writeText(await cached);
-
-    setLoading(true);
-
+    setStatus('loading');
     try {
-      const promise = fetch(markdownUrl).then((res) => res.text());
-      markdownCache.set(markdownUrl, promise);
-      await navigator.clipboard.write([
-        new ClipboardItem({
-          'text/plain': promise,
-        }),
-      ]);
-    } finally {
-      setLoading(false);
+      if (typeof ClipboardItem === 'undefined') {
+        await navigator.clipboard.writeText(await loadMarkdown(markdownUrl));
+      } else {
+        await navigator.clipboard.write([new ClipboardItem({ 'text/plain': loadMarkdown(markdownUrl) })]);
+      }
+      setStatus('idle');
+    } catch {
+      setStatus('error');
     }
   });
 
   return (
     <button
       type='button'
-      disabled={isLoading}
+      disabled={status === 'loading'}
+      aria-live='polite'
       onClick={onClick}
       {...props}
       className={cn(actionClass, className)}
     >
-      {checked ? <Check /> : <Copy />}
-      {children ?? 'Copy Markdown'}
+      {checked && status === 'idle' ? <Check /> : <Copy />}
+      {status === 'error' ? 'Copy failed. Try again' : (children ?? 'Copy Markdown')}
     </button>
   );
 }
@@ -86,7 +94,6 @@ export function ViewOptionsPopover({
 }) {
   const pathname = usePathname();
 
-  // @ts-ignore
   const items = useMemo<ViewOption[]>(() => {
     const pageUrl =
       typeof window === 'undefined' ? pathname : new URL(pathname, window.location.origin).toString();
@@ -132,7 +139,7 @@ export function ViewOptionsPopover({
           </svg>
         ),
       },
-    ];
+    ].filter((item) => !!item);
   }, [githubUrl, markdownUrl, pathname]);
 
   return (

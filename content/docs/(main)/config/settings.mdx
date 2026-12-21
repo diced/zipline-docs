@@ -3,7 +3,7 @@ title: Settings
 description: Settings that can be configured through the dashboard, as well as environment variables
 ---
 
-Manage server settings at **Server Settings** (`/dashboard/admin/settings`). Only super administrators can view or change them.
+Sign in with a super administrator account and open **Server Settings** (`/dashboard/admin/settings`).
 
 ![settings sidebar access](/img/docs/config-settings-1.png)
 
@@ -81,6 +81,8 @@ The passkey prompt depends on the user's operating system and browser:
 
 Enable or disable instance features. Some changes require a restart.
 
+[File requests](/docs/guides/file-requests) are enabled by default. Disabling them hides the dashboard page and stops uploads through request links. Zipline keeps existing requests and files.
+
 For [video thumbnails](/docs/guides/thumbnails), Zipline uses `ffmpeg`. **Thumbnails Number Threads** controls worker concurrency; reduce it if generation puts too much load on your server. **Instantaneous Thumbnails** generates a thumbnail after each upload rather than waiting for the scheduled task.
 
 | Variable                              | Type      | Example |
@@ -88,6 +90,7 @@ For [video thumbnails](/docs/guides/thumbnails), Zipline uses `ffmpeg`. **Thumbn
 | `FEATURES_IMAGE_COMPRESSION`          | `boolean` | `true`  |
 | `FEATURES_ROBOTS_TXT`                 | `boolean` | `true`  |
 | `FEATURES_HEALTHCHECK`                | `boolean` | `true`  |
+| `FEATURES_FILE_REQUESTS`              | `boolean` | `true`  |
 | `FEATURES_USER_REGISTRATION`          | `boolean` | `true`  |
 | `FEATURES_OAUTH_REGISTRATION`         | `boolean` | `true`  |
 | `FEATURES_DELETE_ON_MAX_VIEWS`        | `boolean` | `true`  |
@@ -104,6 +107,8 @@ For [video thumbnails](/docs/guides/thumbnails), Zipline uses `ffmpeg`. **Thumbn
 
 Controls file uploads, naming, and serving. **Route** can be `/` to serve files from the domain root. **Remove GPS Metadata** attempts to remove EXIF GPS data from uploaded images.
 
+**File Requests Route** defaults to `/request`. Use a single path segment such as `/collect`. You can't use `/`, a reserved path such as `/folder` or `/api`, or the route for files or shortened URLs. Restart Zipline after changing it.
+
 - **Assume Mimetypes** detects file types from their contents rather than trusting the browser. Enable it when restricting MIME types; see [Hardening](/docs/guides/hardening#assume-mime-types).
 - **Disabled Types** lists MIME types to reject, such as `text/html,application/javascript`.
 - **Default MIME for Disabled Types** serves those types with a replacement MIME type instead of rejecting them. For example, `application/octet-stream` makes the browser download them. Leave it blank to reject the upload.
@@ -112,6 +117,7 @@ Controls file uploads, naming, and serving. **Route** can be `/` to serve files 
 | Variable                            | Type       | Example                            |
 | ----------------------------------- | ---------- | ---------------------------------- |
 | `FILES_ROUTE`                       | `string`   | `/u`                               |
+| `FILE_REQUESTS_ROUTE`               | `string`   | `/request`                         |
 | `FILES_LENGTH`                      | `number`   | `6`                                |
 | `FILES_DEFAULT_FORMAT`              | `string`   | `random`                           |
 | `FILES_DISABLED_TYPES`              | `string[]` | `text/html,application/javascript` |
@@ -130,7 +136,7 @@ Controls file uploads, naming, and serving. **Route** can be `/` to serve files 
 
 ## URL Shortener
 
-Controls shortened URL routes and code length. Set **Route** to `/` to serve short links from the domain root.
+Controls shortened URL routes and code length. Set **Route** to `/` to serve short links from the domain root. `FILES_ROUTE` and `URLS_ROUTE` can only match if both are set to `/`.
 
 | Variable      | Type     | Example |
 | ------------- | -------- | ------- |
@@ -225,12 +231,13 @@ See the [OAuth guide](/docs/guides/oauth) for **Bypass Local Login** and **Login
 
 ## HTTP Webhooks
 
-Send a JSON POST request after uploads or URL shortening. See [HTTP Webhooks](/docs/guides/http-webhooks) for headers, payloads, and receiver examples.
+Send a JSON POST request after uploads or URL shortening. File request uploads use **On Upload** unless you set **On File Request**. See [HTTP Webhooks](/docs/guides/http-webhooks) for headers, payloads, and receiver examples.
 
-| Variable                  | Type     | Example                       |
-| ------------------------- | -------- | ----------------------------- |
-| `HTTP_WEBHOOK_ON_UPLOAD`  | `string` | `https://example.com/upload`  |
-| `HTTP_WEBHOOK_ON_SHORTEN` | `string` | `https://example.com/shorten` |
+| Variable                       | Type     | Example                       |
+| ------------------------------ | -------- | ----------------------------- |
+| `HTTP_WEBHOOK_ON_UPLOAD`       | `string` | `https://example.com/upload`  |
+| `HTTP_WEBHOOK_ON_SHORTEN`      | `string` | `https://example.com/shorten` |
+| `HTTP_WEBHOOK_ON_FILE_REQUEST` | `string` | `https://example.com/request` |
 
 ## Discord Webhook
 
@@ -238,21 +245,26 @@ Send notifications to Discord after uploads or URL shortening. Event-specific we
 
 Message content and embed fields support [variables](/docs/guides/variables). Follow the [Discord Webhooks guide](/docs/guides/discord-webhooks) for setup.
 
-| Variable                         | Type     | Example                                |
-| -------------------------------- | -------- | -------------------------------------- |
-| `DISCORD_WEBHOOK_URL`            | `string` | `https://discord.com/api/webhooks/...` |
-| `DISCORD_USERNAME`               | `string` | `Zipline`                              |
-| `DISCORD_AVATAR_URL`             | `string` | `https://example.com/avatar.png`       |
-| `DISCORD_ON_UPLOAD_WEBHOOK_URL`  | `string` | `https://discord.com/api/webhooks/...` |
-| `DISCORD_ON_UPLOAD_USERNAME`     | `string` | `Zipline Uploads`                      |
-| `DISCORD_ON_UPLOAD_AVATAR_URL`   | `string` | `https://example.com/avatar.png`       |
-| `DISCORD_ON_UPLOAD_CONTENT`      | `string` | `{user.username} uploaded {file.name}` |
-| `DISCORD_ON_UPLOAD_EMBED`        | `json`   | `{"title": "New upload"}`              |
-| `DISCORD_ON_SHORTEN_WEBHOOK_URL` | `string` | `https://discord.com/api/webhooks/...` |
-| `DISCORD_ON_SHORTEN_USERNAME`    | `string` | `Zipline Shortener`                    |
-| `DISCORD_ON_SHORTEN_AVATAR_URL`  | `string` | `https://example.com/avatar.png`       |
-| `DISCORD_ON_SHORTEN_CONTENT`     | `string` | `{user.username} shortened a URL`      |
-| `DISCORD_ON_SHORTEN_EMBED`       | `json`   | `{"title": "New shortened URL"}`       |
+| Variable                              | Type     | Example                                        |
+| ------------------------------------- | -------- | ---------------------------------------------- |
+| `DISCORD_WEBHOOK_URL`                 | `string` | `https://discord.com/api/webhooks/...`         |
+| `DISCORD_USERNAME`                    | `string` | `Zipline`                                      |
+| `DISCORD_AVATAR_URL`                  | `string` | `https://example.com/avatar.png`               |
+| `DISCORD_ON_UPLOAD_WEBHOOK_URL`       | `string` | `https://discord.com/api/webhooks/...`         |
+| `DISCORD_ON_UPLOAD_USERNAME`          | `string` | `Zipline Uploads`                              |
+| `DISCORD_ON_UPLOAD_AVATAR_URL`        | `string` | `https://example.com/avatar.png`               |
+| `DISCORD_ON_UPLOAD_CONTENT`           | `string` | `{user.username} uploaded {file.name}`         |
+| `DISCORD_ON_UPLOAD_EMBED`             | `json`   | `{"title": "New upload"}`                      |
+| `DISCORD_ON_SHORTEN_WEBHOOK_URL`      | `string` | `https://discord.com/api/webhooks/...`         |
+| `DISCORD_ON_SHORTEN_USERNAME`         | `string` | `Zipline Shortener`                            |
+| `DISCORD_ON_SHORTEN_AVATAR_URL`       | `string` | `https://example.com/avatar.png`               |
+| `DISCORD_ON_SHORTEN_CONTENT`          | `string` | `{user.username} shortened a URL`              |
+| `DISCORD_ON_SHORTEN_EMBED`            | `json`   | `{"title": "New shortened URL"}`               |
+| `DISCORD_ON_FILE_REQUEST_WEBHOOK_URL` | `string` | `https://discord.com/api/webhooks/...`         |
+| `DISCORD_ON_FILE_REQUEST_USERNAME`    | `string` | `Zipline File Requests`                        |
+| `DISCORD_ON_FILE_REQUEST_AVATAR_URL`  | `string` | `https://example.com/avatar.png`               |
+| `DISCORD_ON_FILE_REQUEST_CONTENT`     | `string` | `Received {file.name} for {fileRequest.name}`  |
+| `DISCORD_ON_FILE_REQUEST_EMBED`       | `json`   | `{"title": "New file for {fileRequest.name}"}` |
 
 ## PWA
 

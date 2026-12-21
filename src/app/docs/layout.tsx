@@ -6,6 +6,7 @@ import { baseOptions } from '@/lib/layout.shared';
 import { source } from '@/lib/source';
 import { DocsLayout } from 'fumadocs-ui/layouts/docs';
 import { SidebarProvider as FumadocsSidebarProvider } from 'fumadocs-ui/layouts/docs/slots/sidebar';
+import type { CSSProperties } from 'react';
 
 export default function Layout({ children }: LayoutProps<'/docs'>) {
   const options = baseOptions();
@@ -19,14 +20,14 @@ export default function Layout({ children }: LayoutProps<'/docs'>) {
         containerProps={{
           style: {
             '--fd-docs-row-1': 'calc(var(--fd-banner-height, 0px) + var(--fd-site-nav-height, 0px))',
-          } as any,
+          } as CSSProperties,
         }}
         slots={{
           sidebar: {
             provider: FumadocsSidebarProvider,
             root: Sidebar,
             trigger: SidebarTrigger,
-            // oxlint-disable-next-line react/react-compiler -- Fumadocs expects the hook itself in its slot API.
+            // oxlint-disable-next-line react/hooks -- Fumadocs expects the hook itself in its slot API.
             useSidebar,
           },
           searchTrigger: {
