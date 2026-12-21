@@ -1,7 +1,6 @@
 import { openapi } from '@/lib/openapi';
 import AdmZip from 'adm-zip';
 import { mkdir, readdir, rm, unlink, writeFile } from 'fs/promises';
-import { generateFiles } from 'fumadocs-openapi';
 import { createHash } from 'node:crypto';
 import { loadEnvFile } from 'process';
 import { generateErrorCodeDocs } from './gen-error-codes';
@@ -70,6 +69,8 @@ const githubHeaders = {
 };
 
 (async () => {
+  const { generateFiles } = await import('fumadocs-openapi');
+
   const WORKFLOW = 'openapi.yml';
   const REPO = 'diced/zipline';
 
