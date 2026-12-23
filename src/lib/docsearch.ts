@@ -1,190 +1,93 @@
-import type { LiteClient } from 'algoliasearch/lite';
-import { createContentHighlighter } from 'fumadocs-core/search';
+import type { SortedResult } from 'fumadocs-core/search';
+import type { SearchLink } from 'fumadocs-ui/contexts/search';
 import { getMethodFromSearchUrl } from '@/lib/http-method';
-
-type HighlightField = {
-  value?: string;
-  matchLevel?: string;
-};
+import { normalize } from '@/lib/urls';
 
 export type DocSearchHit = {
-  objectID: string;
   url: string;
-  url_without_anchor?: string;
   anchor?: string;
   content?: string | null;
   type?: string;
   hierarchy: Record<string, string | null | undefined>;
-  _highlightResult?: {
-    content?: HighlightField;
-    hierarchy?: Record<string, HighlightField>;
-  };
-  _snippetResult?: {
-    content?: HighlightField;
-  };
+  _snippetResult?: { content?: { value: string } };
 };
 
-export type DocSearchResultItem = {
-  id: string;
-  type: 'page' | 'heading' | 'text';
-  url: string;
-  breadcrumbs?: string[];
-  content: string;
+export type DocSearchResultItem = SortedResult & {
   method?: string;
+  section?: string;
+  snippet?: string;
 };
 
-const hierarchyLevels = ['lvl0', 'lvl1', 'lvl2', 'lvl3', 'lvl4', 'lvl5', 'lvl6'] as const;
-
-export function rewriteDocSearchUrl(hit: DocSearchHit): string {
-  try {
-    const { pathname } = new URL(hit.url);
-    if (hit.anchor) return `${pathname}#${hit.anchor}`;
-    const { hash } = new URL(hit.url);
-    return `${pathname}${hash}`;
-  } catch {
-    return hit.url;
-  }
-}
-
-function decodeHtmlEntities(value: string): string {
+function getSnippet(hit: DocSearchHit) {
+  const value = hit._snippetResult?.content?.value ?? hit.content;
   return value
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"');
+    ?.replaceAll('<span class="algolia-docsearch-suggestion--highlight">', '')
+    .replaceAll('</span>', '')
+    .replaceAll('&amp;', '&')
+    .replaceAll('&lt;', '<')
+    .replaceAll('&gt;', '>')
+    .replaceAll('&quot;', '"');
 }
 
-function algoliaHighlightToMark(value: string): string {
-  return decodeHtmlEntities(
-    value
-      .replaceAll('<span class="algolia-docsearch-suggestion--highlight">', '<mark>')
-      .replaceAll('</span>', '</mark>'),
-  );
-}
+export function mapDocSearchHits(
+  hits: DocSearchHit[],
+  query: string,
+  links: SearchLink[],
+): DocSearchResultItem[] {
+  const term = normalize(query.trim().toLowerCase());
+  if (!term) return [];
 
-function hierarchyValues(hit: DocSearchHit): string[] {
-  const values = hierarchyLevels
-    .map((level) => hit.hierarchy[level])
-    .filter((value): value is string => Boolean(value));
+  // A page title can be missing from Algolia's first batch of section matches.
+  const request = /^(\w+)\s+\/?(api\/\S*)$/.exec(term);
+  const matches = links.filter(([title, url]) => {
+    const name = title.toLowerCase();
+    if (request) return name.startsWith('/' + request[2]) && url.endsWith('/' + request[1]);
+    if (name.startsWith('/api/')) return name === term || name.endsWith('/' + term);
+    return name.startsWith(term);
+  });
 
-  if (values[0] === 'Documentation') return values.slice(1);
-
-  return values;
-}
-
-function getHitLevel(hit: DocSearchHit): number | null {
-  if (!hit.type?.startsWith('lvl')) return null;
-  return Number.parseInt(hit.type.slice(3), 10);
-}
-
-function getHierarchyAtLevel(hit: DocSearchHit, level: number): string | undefined {
-  const value = hit.hierarchy[`lvl${level}`];
-  return value ?? undefined;
-}
-
-function getHighlightedAtLevel(hit: DocSearchHit, level: number): string | undefined {
-  const field = hit._highlightResult?.hierarchy?.[`lvl${level}`];
-  if (field?.value) return algoliaHighlightToMark(field.value);
-  return getHierarchyAtLevel(hit, level);
-}
-
-function getHitContent(hit: DocSearchHit): string | undefined {
-  if (hit.type === 'content') {
-    const snippet = hit._snippetResult?.content?.value;
-    if (snippet) return algoliaHighlightToMark(snippet);
-
-    const highlighted = hit._highlightResult?.content?.value;
-    if (highlighted) return algoliaHighlightToMark(highlighted);
-
-    if (hit.content) return hit.content;
+  const results = new Map<string, DocSearchResultItem>();
+  for (const [title, url] of matches.sort(([a], [b]) => a.length - b.length)) {
+    results.set(url, { id: url, type: 'page', url, content: title, method: getMethodFromSearchUrl(url) });
   }
 
-  const level = getHitLevel(hit);
-  if (level !== null) return getHighlightedAtLevel(hit, level);
-
-  return hierarchyValues(hit).at(-1);
-}
-
-function getBreadcrumbs(hit: DocSearchHit): string[] | undefined {
-  const level = getHitLevel(hit);
-
-  if (level !== null) {
-    const crumbs: string[] = [];
-    for (let i = 1; i < level; i++) {
-      const value = getHierarchyAtLevel(hit, i);
-      if (value) crumbs.push(value);
-    }
-    return crumbs.length > 0 ? crumbs : undefined;
-  }
-
-  const values = hierarchyValues(hit);
-  return values.length > 0 ? values : undefined;
-}
-
-function getItemType(hit: DocSearchHit): DocSearchResultItem['type'] {
-  if (hit.type === 'lvl1') return 'page';
-  return 'text';
-}
-
-export function mapDocSearchHits(hits: DocSearchHit[]): DocSearchResultItem[] {
-  const items: DocSearchResultItem[] = [];
+  if (request && results.size) return [...results.values()];
 
   for (const hit of hits) {
-    const content = getHitContent(hit);
-    if (!content) continue;
+    const url = URL.parse(hit.url, 'https://zipline.diced.sh');
+    if (!url) continue;
 
-    const type = getItemType(hit);
-    const url = rewriteDocSearchUrl(hit);
-    const method = getMethodFromSearchUrl(hit.url);
+    const path = normalize(url.pathname);
+    const title = hit.hierarchy.lvl1;
+    if (!title || results.has(path)) continue;
 
-    items.push({
-      id: hit.objectID,
-      type,
-      url,
-      breadcrumbs: type === 'page' ? undefined : getBreadcrumbs(hit),
-      content,
+    const method = getMethodFromSearchUrl(path);
+    const anchor = hit.anchor || url.hash.slice(1);
+    const tab = anchor.startsWith('radix-');
+    const heading = Object.values(hit.hierarchy).filter(Boolean).at(-1);
+
+    // The same error table is indexed under every operation.
+    if (method && /^e\d{4}$/.test(term) && heading?.toLowerCase().startsWith(term + ':')) {
+      return [{ id: term, type: 'page', url: '/docs/api/error-codes', content: heading }];
+    }
+
+    // Generic headings like "Request Body" also match searches like "file request".
+    const boilerplate = method && (tab || hit.type === 'lvl2');
+    if (matches.length && boilerplate && !title.toLowerCase().includes(term)) continue;
+
+    const section = anchor && anchor !== 'nd-page' && !tab && !method;
+    results.set(path, {
+      id: path,
+      type: 'page',
+      url: section ? `${path}#${anchor}` : path,
+      content: title,
       method,
+      section: section ? (heading ?? undefined) : undefined,
+      snippet: hit.type === 'content' && !tab ? getSnippet(hit) : undefined,
     });
   }
 
-  return items;
-}
-
-export function createDocSearchClient(
-  client: LiteClient,
-  indexName: string,
-): {
-  deps: string[];
-  search: (query: string) => Promise<DocSearchResultItem[]>;
-} {
-  return {
-    deps: [indexName],
-    async search(query) {
-      if (query.trim().length === 0) return [];
-
-      const result = await client.searchForHits<DocSearchHit>({
-        requests: [
-          {
-            indexName,
-            query,
-            hitsPerPage: 15,
-          },
-        ],
-      });
-
-      const hits = result.results[0]?.hits ?? [];
-      const highlighter = createContentHighlighter(query);
-
-      return mapDocSearchHits(hits).map((item) => {
-        const highlighted = item.content.includes('<mark>')
-          ? item.content
-          : highlighter.highlightMarkdown(item.content);
-
-        return {
-          ...item,
-          content: highlighted,
-        };
-      });
-    },
-  };
+  // Keep all methods of a route together at its first match.
+  const groups = Map.groupBy(results.values(), (item) => (item.method ? item.content : item.id));
+  return [...groups.values()].flat();
 }

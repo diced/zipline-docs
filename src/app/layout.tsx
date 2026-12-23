@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 
 import './global.css';
 import { siteMetadata } from '@/lib/site-metadata';
+import { source } from '@/lib/source';
 import { Banner } from '@/components/banner';
 import CustomSearchDialog from '@/components/search';
 import Script from 'next/script';
@@ -72,6 +73,7 @@ export default function Layout({ children }: LayoutProps<'/'>) {
         <RootProvider
           search={{
             SearchDialog: CustomSearchDialog,
+            links: source.getPages().map((page) => [page.data.title, page.url]),
           }}
         >
           <SidebarProvider>
